@@ -1,5 +1,5 @@
-
 from datetime import datetime
+from typing import Literal
 from pydantic import BaseModel, Field
 
 
@@ -12,7 +12,7 @@ class WasteReportCreate(BaseModel):
 
     disposal_guidance: str | None = None
 
-    provider_used: str | None = None
+    provider_used: Literal["gemini", "groq"] | None = None
 
 
 class WasteReportResponse(BaseModel):

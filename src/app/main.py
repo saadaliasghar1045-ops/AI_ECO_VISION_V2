@@ -27,11 +27,16 @@ def home():
 @app.post("/detections")
 async def ask_ai(image: Annotated[UploadFile, File(description="Image file uploaded from frontend")],
     request: Annotated[free_AI_request , Form()],):
+    
     img_bytes = await image.read()
+    prompt = request.message
+    if request.personal_info :
+        prompt = f"User details: {request.personal_info}\n\nQuestion: {request.message}"
+        
     response = await client.aio.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-3.5-flash-lite",
         contents=[
-            "Identify the main objects in this image.",
+            prompt,
             types.Part.from_bytes(
                 data=img_bytes,
                 mime_type=image.content_type or "image/jpeg",

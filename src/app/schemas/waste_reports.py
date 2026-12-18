@@ -1,0 +1,26 @@
+
+from datetime import datetime
+from pydantic import BaseModel, Field
+
+
+class WasteReportCreate(BaseModel):
+    image_path: str | None = None
+
+    detected_objects: list[dict] = Field(default_factory=list)
+
+    material_types: list[str] = Field(default_factory=list)
+
+    disposal_guidance: str | None = None
+
+    provider_used: str | None = None
+
+
+class WasteReportResponse(BaseModel):
+    id: str
+    user_id: str
+    image_path: str | None = None
+    detected_objects: list[dict]
+    material_types: list[str]
+    disposal_guidance: str | None = None
+    provider_used: str | None = None
+    created_at: datetime

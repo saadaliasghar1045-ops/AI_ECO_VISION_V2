@@ -2,10 +2,15 @@
 from typing import Annotated
 from fastapi import FastAPI,File,Form, HTTPException, UploadFile
 from PIL import Image
-from src.app.schemas import free_AI_request 
+from pydantic import BaseModel, Field
 from google import genai 
 from google.genai import types
-client = genai.Client()
+
+# Routers 
+from app.routers.profile import router as profile_router
+from app.routers.waste_reports import router as reports_router
+
+# client = genai.Client()
 
 import uvicorn 
 import io
@@ -16,6 +21,10 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# including routers
+app.include_router(profile_router)
+app.include_router(reports_router)
+
 @app.get("/")
 def home():
     return {
@@ -23,6 +32,10 @@ def home():
         "status": "running"
     }
 
+
+class free_AI_request(BaseModel):
+    personal_info : str | None
+    message : str
 
 @app.post("/detections")
 async def ask_ai(image: Annotated[UploadFile, File(description="Image file uploaded from frontend")],

@@ -24,7 +24,6 @@ app = FastAPI(
 # including routers
 app.include_router(profile_router)
 app.include_router(reports_router)
-
 @app.get("/")
 def home():
     return {
@@ -33,31 +32,8 @@ def home():
     }
 
 
-class free_AI_request(BaseModel):
-    personal_info : str | None
-    message : str
 
-@app.post("/detections")
-async def ask_ai(image: Annotated[UploadFile, File(description="Image file uploaded from frontend")],
-    request: Annotated[free_AI_request , Form()],):
-    
-    img_bytes = await image.read()
-    prompt = request.message
-    if request.personal_info :
-        prompt = f"User details: {request.personal_info}\n\nQuestion: {request.message}"
-        
-    response = await client.aio.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=[
-            prompt,
-            types.Part.from_bytes(
-                data=img_bytes,
-                mime_type=image.content_type or "image/jpeg",
-            ),
-        ],
-    )
-    
-    
+
     
         
     

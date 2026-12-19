@@ -19,12 +19,12 @@ PROFILE_FIELDS = (
 
 
 @router.get("/me", response_model=ProfileResponse)
-def get_my_profile(
+async def get_my_profile(
     auth=Depends(get_authenticated_supabase)
 ):
     user, supabase = auth
 
-    response = (
+    response = await (
         supabase.table("profiles")
         .select(PROFILE_FIELDS)
         .eq("id", str(user.id))
@@ -42,7 +42,7 @@ def get_my_profile(
 
 
 @router.patch("/me", response_model=ProfileResponse)
-def update_my_profile(
+async def update_my_profile(
     profile_data: ProfileUpdate,
     auth=Depends(get_authenticated_supabase)
 ):
@@ -53,7 +53,7 @@ def update_my_profile(
     )
 
     try:
-        response = (
+        response = await (
             supabase.table("profiles")
             .update(update_data)
             .eq("id", str(user.id))

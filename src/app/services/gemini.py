@@ -29,7 +29,7 @@ class WasteAnalysis(BaseModel):
     disposal_guidance: str
 
 
-def analyze_waste_image(
+async def analyze_waste_image(
     image_data: bytes,
     mime_type: str
 ) -> dict:
@@ -58,7 +58,7 @@ def analyze_waste_image(
         mime_type=mime_type
     )
 
-    response = client.models.generate_content(
+    response = await client.aio.models.generate_content(
         model=GEMINI_MODEL,
         contents=[
             image_part,

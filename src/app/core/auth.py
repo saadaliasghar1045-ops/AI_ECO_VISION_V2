@@ -1,4 +1,6 @@
 
+# In this file I am writing the authentication function that helps to authenticate the user who 
+# requests to our backend 
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -42,10 +44,8 @@ async def get_authenticated_supabase(
                 detail="Invalid authentication token",
             )
 
-        # Forward JWT to database requests.
         client.postgrest.auth(token)
 
-        # Forward JWT to Storage requests.
         client.storage._headers["Authorization"] = (
             f"Bearer {token}"
         )

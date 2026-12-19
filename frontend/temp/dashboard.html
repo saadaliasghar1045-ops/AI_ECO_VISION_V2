@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f9f7">
+
+    <title>Dashboard | EcoVision</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+
+<div class="app-layout" id="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+
+            <a href="#dashboard" class="brand">
+                <span class="brand-icon">✳</span>
+                <span class="brand-text">EcoVision</span>
+            </a>
+
+            <button
+                type="button"
+                id="sidebar-toggle"
+                class="sidebar-toggle"
+                aria-label="Collapse sidebar"
+                aria-expanded="true"
+                title="Collapse sidebar"
+            >
+                <img src="../assets/icons/sidebar-toggle.svg" alt="">
+            </button>
+
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+
+            <p class="nav-label">Workspace</p>
+
+            <a href="#dashboard"
+               class="nav-link active"
+               data-section="dashboard"
+               title="Dashboard">
+
+                <img src="../assets/icons/dashboard.svg" alt="">
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#analyze"
+               class="nav-link"
+               data-section="analyze"
+               title="Analyze waste">
+
+                <img src="../assets/icons/scan.svg" alt="">
+                <span>Analyze waste</span>
+            </a>
+
+            <a href="#reports"
+               class="nav-link"
+               data-section="reports"
+               title="My reports">
+
+                <img src="../assets/icons/reports.svg" alt="">
+                <span>My reports</span>
+            </a>
+
+            <p class="nav-label account-label">Account</p>
+
+            <a href="#profile"
+               class="nav-link"
+               data-section="profile"
+               title="My profile">
+
+                <img src="../assets/icons/profile.svg" alt="">
+                <span>My profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+
+                <div class="avatar" id="user-avatar">U</div>
+
+                <div class="user-info">
+                    <strong id="sidebar-name">Loading...</strong>
+                    <span id="sidebar-email">Please wait</span>
+                </div>
+
+                <button
+                    id="logout-btn"
+                    class="logout-btn"
+                    type="button"
+                    title="Sign out"
+                    aria-label="Sign out"
+                >
+                    <img src="../assets/icons/logout.svg" alt="">
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar" id="dashboard">
+
+            <div class="page-heading">
+                <h1>Dashboard</h1>
+            </div>
+
+            <div class="topbar-user">
+                <div class="avatar top-avatar" id="top-avatar">U</div>
+            </div>
+
+        </header>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+
+                <div class="stat-card-heading">
+                    <span>Total analyses</span>
+
+                    <span class="stat-icon green-icon">
+                        <img src="../assets/icons/scan.svg" alt="">
+                    </span>
+                </div>
+
+                <h2 id="total-analyses">--</h2>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-card-heading">
+                    <span>Materials identified</span>
+
+                    <span class="stat-icon mint-icon">
+                        <img src="../assets/icons/leaf.svg" alt="">
+                    </span>
+                </div>
+
+                <h2 id="materials-count">--</h2>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-card-heading">
+                    <span>Recent activity</span>
+
+                    <span class="stat-icon blue-icon">
+                        <img src="../assets/icons/activity.svg" alt="">
+                    </span>
+                </div>
+
+                <h2 class="activity-value" id="recent-activity">--</h2>
+
+            </article>
+
+        </section>
+
+        
+        <section class="content-section" id="analyze">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Analyze waste</h2>
+                </div>
+            </div>
+
+            <div class="upload-card">
+
+                <div class="upload-content">
+
+                    <div class="upload-icon">
+                        <img src="../assets/icons/upload.svg" alt="">
+                    </div>
+
+                    <h3>Select a waste image</h3>
+
+                    <p>
+                        Choose a JPG, PNG or WEBP image from your device.
+                    </p>
+
+                    <label for="waste-image" class="upload-btn">
+                        Choose image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="waste-image"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+
+                    <p id="selected-file" class="selected-file">
+                        No image selected
+                    </p>
+
+                    <div
+                        id="image-preview-container"
+                        class="image-preview-container"
+                    >
+                        <img
+                            id="image-preview"
+                            alt="Selected waste image preview"
+                        >
+                    </div>
+
+                    <button
+                        type="button"
+                        id="analyze-btn"
+                        class="analyze-btn"
+                        disabled
+                    >
+                        Analyze image
+                    </button>
+
+                    <p class="upload-note">
+                        Maximum image size: 5 MB
+                    </p>
+
+                    <p
+                        id="upload-message"
+                        class="upload-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
+            </div>
+
+            <div
+                id="analysis-results"
+                class="analysis-results"
+                hidden
+            >
+
+                <div class="results-header">
+                    <h2>Analysis results</h2>
+                    <span id="analysis-provider">Gemini AI</span>
+                </div>
+
+                <div class="results-body">
+
+                    <div class="result-group">
+                        <h3>Detected objects</h3>
+                        <div id="detected-objects" class="detected-objects"></div>
+                    </div>
+
+                    <div class="result-group">
+                        <h3>Identified materials</h3>
+                        <div id="material-types" class="material-types"></div>
+                    </div>
+
+                    <div class="result-group">
+                        <h3>Disposal guidance</h3>
+                        <p id="disposal-guidance"></p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="content-section reports-section" id="reports">
+
+            <div class="section-heading reports-heading">
+
+                <div>
+                    <h2>Recent reports</h2>
+                </div>
+
+                <span class="section-meta">Latest activity</span>
+
+            </div>
+
+            <div class="reports-panel">
+
+                <div id="reports-container" class="reports-container">
+                    <p class="empty-state">
+                        Loading your reports...
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>EcoVision</span>
+            <span>AI-powered waste analysis</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script type="module" src="../js/dashboard.js"></script>
+
+</body>
+</html>

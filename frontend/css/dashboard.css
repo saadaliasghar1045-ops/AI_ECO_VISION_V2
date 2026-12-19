@@ -1643,7 +1643,7 @@ img {
     width: 100%;
 }
 
-/* Responsive */
+
 @media (max-width: 650px) {
     .reports-container .report-card {
         flex-basis: auto;

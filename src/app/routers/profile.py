@@ -1,9 +1,17 @@
-
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Form, File, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Form,
+    File,
+    UploadFile,
+)
+
 from app.core.auth import get_authenticated_supabase
 from app.schemas.profile import ProfileResponse, ProfileUpdate
+
 
 router = APIRouter()
 
@@ -21,12 +29,15 @@ async def add_avatar_url(profile: dict, supabase) -> dict:
     avatar_path = profile.get("avatar_path")
 
     profile["avatar_url"] = (
-        await supabase.storage.from_(AVATAR_BUCKET).get_public_url(avatar_path)
+        await supabase.storage.from_(AVATAR_BUCKET).get_public_url(
+            avatar_path
+        )
         if avatar_path
         else None
     )
 
     return profile
+
 
 @router.get("/profile/me", response_model=ProfileResponse)
 async def get_my_profile(
@@ -43,7 +54,10 @@ async def get_my_profile(
     )
 
     if not response.data:
-        raise HTTPException(status_code=404, detail="Profile not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Profile not found"
+        )
 
     return await add_avatar_url(response.data, supabase)
 
@@ -53,16 +67,17 @@ async def update_my_profile(
     username: str | None = Form(default=None),
     full_name: str | None = Form(default=None),
     bio: str | None = Form(default=None),
+    diy_preferences: str | None = Form(default=None),
     avatar: UploadFile | None = File(default=None),
     auth=Depends(get_authenticated_supabase),
 ):
     user, supabase = auth
 
-    # Validate profile fields
     profile_fields = {
         "username": username,
         "full_name": full_name,
         "bio": bio,
+        "diy_preferences": diy_preferences,
     }
 
     profile_fields = {
@@ -78,19 +93,21 @@ async def update_my_profile(
             validated = ProfileUpdate.model_validate(profile_fields)
             update_data = validated.model_dump(exclude_unset=True)
         except Exception as error:
-            raise HTTPException(status_code=422, detail=str(error))
+            raise HTTPException(
+                status_code=422,
+                detail=str(error)
+            )
 
     old_avatar_path = None
     new_avatar_path = None
 
-    # Upload new profile picture
     if avatar:
         extension = ALLOWED_TYPES.get(avatar.content_type)
 
         if not extension:
             raise HTTPException(
                 status_code=400,
-                detail="Only JPEG, PNG, and WEBP images are allowed",
+                detail="Only JPEG, PNG, and WEBP images are allowed"
             )
 
         image_bytes = await avatar.read()
@@ -98,7 +115,7 @@ async def update_my_profile(
         if len(image_bytes) > MAX_AVATAR_SIZE:
             raise HTTPException(
                 status_code=400,
-                detail="Image must be 5MB or smaller",
+                detail="Image must be 5MB or smaller"
             )
 
         current = (
@@ -122,7 +139,7 @@ async def update_my_profile(
         except Exception:
             raise HTTPException(
                 status_code=500,
-                detail="Could not upload profile picture",
+                detail="Could not upload profile picture"
             )
 
         update_data["avatar_path"] = new_avatar_path
@@ -130,10 +147,9 @@ async def update_my_profile(
     if not update_data:
         raise HTTPException(
             status_code=400,
-            detail="No profile information provided",
+            detail="No profile information provided"
         )
 
-    # Update profile in database
     try:
         response = (
             await supabase.table("profiles")
@@ -144,7 +160,10 @@ async def update_my_profile(
         )
 
         if not response.data:
-            raise HTTPException(status_code=404, detail="Profile not found")
+            raise HTTPException(
+                status_code=404,
+                detail="Profile not found"
+            )
 
     except Exception as error:
         if new_avatar_path:
@@ -155,7 +174,7 @@ async def update_my_profile(
         if getattr(error, "code", None) == "23505":
             raise HTTPException(
                 status_code=409,
-                detail="Username is already taken",
+                detail="Username is already taken"
             )
 
         if isinstance(error, HTTPException):
@@ -163,10 +182,9 @@ async def update_my_profile(
 
         raise HTTPException(
             status_code=500,
-            detail="Could not update profile",
+            detail="Could not update profile"
         )
 
-    # Delete old picture after successful replacement
     if new_avatar_path and old_avatar_path:
         await supabase.storage.from_(AVATAR_BUCKET).remove(
             [old_avatar_path]

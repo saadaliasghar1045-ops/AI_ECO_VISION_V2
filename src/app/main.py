@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # Routers 
 from app.routers.profile import router as profile_router
 from app.routers.waste_reports import router as reports_router
+from app.routers.kabaria_bucket import router as bucket_router
 
 
 import uvicorn 
@@ -32,6 +33,8 @@ app.add_middleware(
 # including routers
 app.include_router(profile_router)
 app.include_router(reports_router)
+app.include_router(bucket_router)
+
 @app.get("/")
 def home():
     return {

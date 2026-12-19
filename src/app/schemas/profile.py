@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -11,6 +10,7 @@ class ProfileResponse(BaseModel):
     avatar_path: str | None = None
     avatar_url: str | None = None
     bio: str | None = None
+    diy_preferences: str | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -32,6 +32,11 @@ class ProfileUpdate(BaseModel):
     bio: str | None = Field(
         default=None,
         max_length=250
+    )
+
+    diy_preferences: str | None = Field(
+        default=None,
+        max_length=1000
     )
 
     @model_validator(mode="after")

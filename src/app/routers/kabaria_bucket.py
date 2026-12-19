@@ -24,6 +24,7 @@ BUCKET_FIELDS = """
 id,
 user_id,
 waste_report_id,
+object_index,
 object_name,
 material,
 quantity,
@@ -33,9 +34,8 @@ created_at
 """
 
 
-def format_bucket_item(item: dict) -> dict:
+def format_bucket_item(item: dict, detected_object: dict | None = None) -> dict:
     quantity = Decimal(str(item["quantity"]))
-
     price = item.get("estimated_unit_price")
 
     estimated_total = None
@@ -43,9 +43,16 @@ def format_bucket_item(item: dict) -> dict:
     if price is not None:
         estimated_total = quantity * Decimal(str(price))
 
+    detected_object = detected_object or {}
+
     return {
         **item,
-        "estimated_total": estimated_total
+        "estimated_total": estimated_total,
+
+        # Environmental information from the original report
+        "hazard_assessment": detected_object.get("hazard_assessment"),
+        "chemical_composition": detected_object.get("chemical_composition"),
+        "environmental_profile": detected_object.get("environmental_profile"),
     }
 
 
@@ -64,7 +71,7 @@ async def add_bucket_item(
         supabase.table("waste_reports")
         .select("id, detected_objects")
         .eq("id", str(payload.waste_report_id))
-        .eq("user_id", user.id)
+        .eq("user_id", str(user.id))
         .limit(1)
         .execute()
     )
@@ -76,7 +83,6 @@ async def add_bucket_item(
         )
 
     report = report_response.data[0]
-
     detected_objects = report.get("detected_objects") or []
 
     if payload.object_index >= len(detected_objects):
@@ -97,8 +103,9 @@ async def add_bucket_item(
         )
 
     new_item = {
-        "user_id": user.id,
+        "user_id": str(user.id),
         "waste_report_id": str(payload.waste_report_id),
+        "object_index": payload.object_index,
         "object_name": object_name,
         "material": material,
         "quantity": str(payload.quantity),
@@ -123,7 +130,10 @@ async def add_bucket_item(
             detail="Could not add item to bucket"
         )
 
-    return format_bucket_item(response.data[0])
+    return format_bucket_item(
+        response.data[0],
+        detected_object
+    )
 
 
 # --------------------------------------------------
@@ -139,15 +149,53 @@ async def get_bucket_items(
     response = await (
         supabase.table("kabaria_bucket_items")
         .select(BUCKET_FIELDS)
-        .eq("user_id", user.id)
+        .eq("user_id", str(user.id))
         .order("created_at", desc=True)
         .execute()
     )
 
-    items = [
-        format_bucket_item(item)
-        for item in (response.data or [])
-    ]
+    bucket_items = response.data or []
+
+    # Get unique report IDs
+    report_ids = list({
+        item["waste_report_id"]
+        for item in bucket_items
+    })
+
+    # Fetch the original detected objects from their reports
+    reports_by_id = {}
+
+    if report_ids:
+        reports_response = await (
+            supabase.table("waste_reports")
+            .select("id, detected_objects")
+            .eq("user_id", str(user.id))
+            .in_("id", report_ids)
+            .execute()
+        )
+
+        reports_by_id = {
+            report["id"]: report
+            for report in (reports_response.data or [])
+        }
+
+    items = []
+
+    for item in bucket_items:
+        report = reports_by_id.get(item["waste_report_id"])
+
+        detected_object = {}
+
+        if report and item.get("object_index") is not None:
+            detected_objects = report.get("detected_objects") or []
+            object_index = item["object_index"]
+
+            if 0 <= object_index < len(detected_objects):
+                detected_object = detected_objects[object_index]
+
+        items.append(
+            format_bucket_item(item, detected_object)
+        )
 
     total_value = sum(
         (
@@ -219,7 +267,7 @@ async def update_bucket_item(
         supabase.table("kabaria_bucket_items")
         .update(update_data)
         .eq("id", str(item_id))
-        .eq("user_id", user.id)
+        .eq("user_id", str(user.id))
         .select(BUCKET_FIELDS)
         .execute()
     )
@@ -230,7 +278,34 @@ async def update_bucket_item(
             detail="Bucket item not found"
         )
 
-    return format_bucket_item(response.data[0])
+    updated_item = response.data[0]
+
+    # Retrieve environmental details for the updated item
+    report_response = await (
+        supabase.table("waste_reports")
+        .select("detected_objects")
+        .eq("id", updated_item["waste_report_id"])
+        .eq("user_id", str(user.id))
+        .limit(1)
+        .execute()
+    )
+
+    detected_object = {}
+
+    if report_response.data:
+        detected_objects = (
+            report_response.data[0].get("detected_objects") or []
+        )
+
+        object_index = updated_item.get("object_index")
+
+        if object_index is not None and object_index < len(detected_objects):
+            detected_object = detected_objects[object_index]
+
+    return format_bucket_item(
+        updated_item,
+        detected_object
+    )
 
 
 # --------------------------------------------------
@@ -248,7 +323,7 @@ async def delete_bucket_item(
         supabase.table("kabaria_bucket_items")
         .delete()
         .eq("id", str(item_id))
-        .eq("user_id", user.id)
+        .eq("user_id", str(user.id))
         .select("id")
         .execute()
     )

@@ -1,10 +1,15 @@
+
 import os
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
-from typing import Literal
+
+from app.schemas.waste_reports import (
+    DetectedObject,
+    DIYSuggestion,
+)
 
 
 load_dotenv()
@@ -15,77 +20,187 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY is missing")
 
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 
-class DetectedObject(BaseModel):
-    object_name: str
-    material: str
-    recyclable: bool
-    notes: str
-
-
-class DIYSuggestion(BaseModel):
-    title: str
-    description: str
-    materials_needed: list[str] = Field(default_factory=list)
-    tools_needed: list[str] = Field(default_factory=list)
-    difficulty: Literal["Beginner", "Intermediate", "Advanced"]
-    steps: list[str] = Field(default_factory=list)
-
+# --------------------------------------------------
+# GEMINI RESPONSE SCHEMA
+# --------------------------------------------------
 
 class WasteAnalysis(BaseModel):
-    detected_objects: list[DetectedObject]
-    material_types: list[str]
+    detected_objects: list[DetectedObject] = Field(
+        default_factory=list
+    )
+
+    material_types: list[str] = Field(
+        default_factory=list
+    )
+
     disposal_guidance: str
+
     diy_suggestion: DIYSuggestion | None = None
 
+
+# --------------------------------------------------
+# IMAGE ANALYSIS
+# --------------------------------------------------
 
 async def analyze_waste_image(
     image_data: bytes,
     mime_type: str,
-    user_preferences: str | None = None,
+    user_preferences: str | None = None
 ) -> dict:
 
-    preferences = user_preferences or "No DIY preferences provided."
+    preferences = (
+        user_preferences.strip()
+        if user_preferences and user_preferences.strip()
+        else "No DIY preferences provided."
+    )
 
     prompt = f"""
-    You are an environmental waste analysis and creative reuse assistant.
+    You are an environmental waste analysis assistant.
 
-    Analyze the uploaded image and identify visible waste materials.
+    Analyze the uploaded image and identify every recognizable
+    waste object individually.
 
-    USER DIY PREFERENCES:
-    {preferences}
+    IMPORTANT:
+    Return separate information for every detected object.
+    Never combine multiple objects into one object entry.
 
-    WASTE ANALYSIS INSTRUCTIONS:
+    For EACH detected object, provide:
 
-    1. Identify recognizable waste objects.
-    2. Determine their likely material.
-    3. Indicate whether each object is generally recyclable.
-    4. Provide a short explanation for each object.
-    5. Give practical disposal and recycling guidance.
-    6. Avoid guessing when an object cannot be identified.
-    7. If no waste is visible, return an empty detected_objects list.
-    8. Do not claim that an object is recyclable if its material
-       or local recycling requirements are uncertain.
+    1. BASIC IDENTIFICATION
+       - Object name
+       - Likely material
+       - Whether it is generally recyclable
+       - Short explanatory notes
 
-    DIY RECOMMENDATION INSTRUCTIONS:
+    2. HAZARD ASSESSMENT
+       - Whether the object may be potentially hazardous.
+       - Hazard level: low, moderate, high, or unknown.
+       - Explain the reason for the assessment.
 
-    1. Determine whether the identified waste can realistically
-       be reused to create a DIY product.
-    2. Consider the user's DIY preferences when suggesting a project.
-    3. Prefer practical projects that match their interests and skills.
-    4. Provide the project title and a short description.
-    5. List the additional materials and tools required.
-    6. Provide a difficulty level and clear steps.
-    7. Consider safety and avoid suggesting hazardous reuse.
-    8. Do not suggest projects that require unrealistic tools
-       or excessive additional materials.
-    9. If no useful or practical DIY project is applicable,
-       return diy_suggestion as null.
-    10. Never force a DIY recommendation.
+       Do not claim that an object is hazardous merely because
+       its appearance is unfamiliar.
+       Consider recognizable batteries, electronic waste,
+       chemical containers and similar materials.
+       If the available evidence is insufficient, use unknown.
 
-    Return understandable and practical recommendations.
+    3. CHEMICAL COMPOSITION
+       - Identify chemical components only when supported
+         by reliable, established material knowledge.
+       - Never infer exact chemical percentages from appearance.
+       - Do not invent chemical names or percentages.
+       - If composition is not verified, return an empty
+         components list.
+       - Use not_assessed when no reliable reference is available.
+
+    
+    4. ENVIRONMENTAL POLLUTANT IDENTIFICATION:
+
+        For EVERY detected object, assess its potential environmental
+        pollutants and harmful substances.
+
+        Consider relevant substances from these groups:
+
+        GREENHOUSE GASES:
+        - Carbon dioxide (CO2)
+        - Methane (CH4)
+        - Nitrous oxide (N2O)
+
+        AIR POLLUTANTS:
+        - Carbon monoxide (CO)
+        - Nitrogen oxides (NOx)
+        - Sulfur dioxide (SO2)
+        - Ammonia (NH3)
+        - Volatile organic compounds (VOCs)
+        - Particulate matter
+
+        HAZARDOUS CHEMICALS:
+        - Bisphenol A (BPA)
+        - Phthalates
+        - PFAS
+        - Polycyclic aromatic hydrocarbons (PAHs)
+        - Dioxins and furans
+        - Synthetic dyes
+        - Flame retardants
+
+        TOXIC MATERIALS AND CONTAMINANTS:
+        - Lead
+        - Mercury
+        - Cadmium
+        - Chromium
+        - Arsenic
+        - Nickel
+        - Microplastics
+
+        NUTRIENT POLLUTANTS:
+        - Phosphorus compounds
+        - Nitrogen compounds
+
+        For each relevant substance:
+
+        1. Identify its name and chemical formula when known.
+        2. Classify its relationship with the waste:
+        material component, potential emission, potential leachate,
+        decomposition product, or combustion product.
+        3. Explain its environmental effects.
+        4. Explain the conditions under which it may be released.
+        5. Provide confidence and evidence basis.
+
+        SCIENTIFIC RESTRICTIONS:
+
+        - Do not claim that every listed substance exists in every
+        waste material.
+        - Do not assume that a substance is being emitted simply
+        because an object is visible.
+        - Distinguish actual material constituents from substances
+        that could be released under specific conditions.
+        - Never infer exact chemical composition from appearance.
+        - Never invent emission quantities or pollutant concentrations.
+        - If there is insufficient evidence, omit the substance.
+        - Use material-specific reference information when available.
+        - If no reliable assessment is possible, return an empty
+        identified_substances list.
+
+
+    5. DISPOSAL GUIDANCE
+       Give practical, understandable disposal and recycling
+       recommendations.
+
+    6. DIY SUGGESTION
+       User preferences:
+       {preferences}
+
+       Suggest a realistic DIY project using suitable
+       identified waste materials when appropriate.
+
+       Include:
+       - Project title
+       - Description
+       - Materials needed
+       - Tools needed
+       - Difficulty
+       - Steps
+
+       If no safe or practical DIY project is appropriate,
+       return null.
+
+    SAFETY:
+    - Do not recommend handling hazardous waste casually.
+    - Do not recommend opening batteries or electronic
+      components.
+    - Avoid projects requiring dangerous chemicals,
+      electrical modifications or unsafe tools.
+    - Do not suggest using contaminated materials.
+
+    GENERAL RULES:
+    - Avoid guessing when an object cannot be identified.
+    - Do not duplicate the same physical object.
+    - Return an empty detected_objects list if no recognizable
+      waste is visible.
+    - Use understandable language.
     """
 
     image_part = types.Part.from_bytes(
@@ -109,6 +224,8 @@ async def analyze_waste_image(
     result = response.parsed
 
     if result is None:
-        raise ValueError("Gemini returned no structured analysis")
+        raise ValueError(
+            "Gemini returned no structured analysis"
+        )
 
     return result.model_dump()

@@ -18,7 +18,8 @@ router = APIRouter(prefix="/reports", tags=["Waste Reports"])
 
 REPORT_FIELDS = (
     "id, user_id, image_path, detected_objects, "
-    "material_types, disposal_guidance, provider_used, created_at"
+    "material_types, disposal_guidance, diy_suggestion, "
+    "provider_used, created_at"
 )
 
 
@@ -246,11 +247,25 @@ async def analyze_waste(
             status_code=413,
             detail="Image must be smaller than 5 MB"
         )
+        
+    profile_response = await (
+        supabase.table("profiles")
+        .select("diy_preferences")
+        .eq("id", str(user.id))
+        .limit(1)
+        .execute()
+    )
+
+    user_preferences = None
+
+    if profile_response.data:
+        user_preferences = profile_response.data[0].get("diy_preferences")
 
     try:
         analysis = await analyze_waste_image(
             image_data=image_data,
-            mime_type=file.content_type
+            mime_type=file.content_type,
+            user_preferences=user_preferences
         )
 
     except Exception as error:
@@ -291,6 +306,7 @@ async def analyze_waste(
         "detected_objects": analysis["detected_objects"],
         "material_types": analysis["material_types"],
         "disposal_guidance": analysis["disposal_guidance"],
+        "diy_suggestion": analysis.get("diy_suggestion"),
         "provider_used": "gemini"
     }
 

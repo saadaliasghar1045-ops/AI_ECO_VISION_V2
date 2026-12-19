@@ -1,609 +1,354 @@
-
 import { supabase } from "./supabase.js";
 
 const API_BASE_URL = "http://127.0.0.1:8000";
-
-// DOM elements
 const logoutButton = document.getElementById("logout-btn");
 const reportsContainer = document.getElementById("reports-container");
+const overviewReports = document.getElementById("overview-reports");
 const imageInput = document.getElementById("waste-image");
 const analyzeButton = document.getElementById("analyze-btn");
-
 const appLayout = document.getElementById("app-layout");
 const sidebarToggle = document.getElementById("sidebar-toggle");
 const sidebar = document.querySelector(".sidebar");
-
 const uploadMessage = document.getElementById("upload-message");
+const uploadContent = document.getElementById("upload-content");
 
 let selectedImageUrl = null;
 let currentSession = null;
-
-
-// --------------------------------------------------
-// SIDEBAR COLLAPSE
-// --------------------------------------------------
+let allReports = [];
 
 function setSidebarState(collapsed) {
-    if (!appLayout || !sidebarToggle) return;
-
     appLayout.classList.toggle("sidebar-collapsed", collapsed);
-
-    sidebarToggle.setAttribute(
-        "aria-expanded",
-        String(!collapsed)
-    );
-
-    sidebarToggle.setAttribute(
-        "aria-label",
-        collapsed ? "Expand sidebar" : "Collapse sidebar"
-    );
-
-    sidebarToggle.title = collapsed
-        ? "Expand sidebar"
-        : "Collapse sidebar";
-
-    localStorage.setItem(
-        "ecovision-sidebar-collapsed",
-        String(collapsed)
-    );
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    localStorage.setItem("ecovision-sidebar-collapsed", String(collapsed));
 }
 
 if (appLayout && sidebar && sidebarToggle) {
-
-    const savedState = localStorage.getItem(
-        "ecovision-sidebar-collapsed"
-    );
-
-    setSidebarState(
-        window.innerWidth <= 650
-            ? true
-            : savedState === "true"
-    );
-
+    const savedState = localStorage.getItem("ecovision-sidebar-collapsed");
+    setSidebarState(window.innerWidth <= 650 ? true : savedState !== "false");
     sidebarToggle.addEventListener("click", event => {
         event.stopPropagation();
-
-        const collapsed = appLayout.classList.contains(
-            "sidebar-collapsed"
-        );
-
-        setSidebarState(!collapsed);
-    });
-
-    // Clicking anywhere else in the expanded sidebar collapses it.
-    sidebar.addEventListener("click", event => {
-
-        if (
-            window.innerWidth > 650 &&
-            !event.target.closest("#sidebar-toggle") &&
-            !appLayout.classList.contains("sidebar-collapsed")
-        ) {
-            setSidebarState(true);
-        }
-
+        setSidebarState(!appLayout.classList.contains("sidebar-collapsed"));
     });
 }
 
+const navLinks = document.querySelectorAll(".nav-link[data-page]");
+const pageViews = document.querySelectorAll(".page-view[data-view]");
+const pageTitle = document.getElementById("page-title");
+const pageTitles = { overview: "Overview", analyze: "Analyze waste", reports: "Recent reports" };
 
-// --------------------------------------------------
-// SIDEBAR NAVIGATION
-// --------------------------------------------------
-
-const navLinks = document.querySelectorAll(
-    ".nav-link[data-section]"
-);
-
-const navSections = ["dashboard", "analyze", "reports"]
-    .map(id => document.getElementById(id))
-    .filter(Boolean);
-
-function setActiveNavigation(sectionId) {
-
-    navLinks.forEach(link => {
-
-        link.classList.toggle(
-            "active",
-            link.dataset.section === sectionId
-        );
-
+function showPage(pageName, updateHash = true) {
+    if (!pageTitles[pageName]) pageName = "overview";
+    pageViews.forEach(view => { view.hidden = view.dataset.view !== pageName; });
+    navLinks.forEach(link => link.classList.toggle("active", link.dataset.page === pageName));
+    document.querySelectorAll("[data-page-link]").forEach(link => {
+        link.classList.toggle("active", link.dataset.pageLink === pageName);
     });
+    pageTitle.textContent = pageTitles[pageName];
+    if (updateHash && location.hash !== `#${pageName}`) history.replaceState(null, "", `#${pageName}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-navLinks.forEach(link => {
-
-    link.addEventListener("click", () => {
-        setActiveNavigation(link.dataset.section);
-    });
-
-});
-
-if ("IntersectionObserver" in window) {
-
-    const sectionObserver = new IntersectionObserver(
-        entries => {
-
-            const visibleSections = entries
-                .filter(entry => entry.isIntersecting)
-                .sort(
-                    (a, b) =>
-                        b.intersectionRatio - a.intersectionRatio
-                );
-
-            if (visibleSections.length) {
-
-                setActiveNavigation(
-                    visibleSections[0].target.id
-                );
-
-            }
-
-        },
-        {
-            threshold: [0.25, 0.5, 0.75],
-            rootMargin: "-10% 0px -60% 0px"
-        }
-    );
-
-    navSections.forEach(section => {
-        sectionObserver.observe(section);
-    });
-
-}
-
-window.addEventListener("hashchange", () => {
-
-    const sectionId = location.hash.slice(1) || "dashboard";
-
-    if (
-        navSections.some(section => section.id === sectionId)
-    ) {
-        setActiveNavigation(sectionId);
-    }
-
-});
-
-setActiveNavigation(location.hash.slice(1) || "dashboard");
-
-
-// --------------------------------------------------
-// USER DETAILS
-// --------------------------------------------------
+navLinks.forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    showPage(link.dataset.page);
+}));
+document.querySelectorAll("[data-page-link]").forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    showPage(link.dataset.pageLink);
+}));
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1), false));
+showPage(location.hash.slice(1) || "overview", false);
 
 function updateUserDetails(fullName, email) {
-
-    const initial = fullName.charAt(0).toUpperCase() || "U";
-
+    const initial = (fullName || "U").trim().charAt(0).toUpperCase() || "U";
     const sidebarName = document.getElementById("sidebar-name");
     const sidebarEmail = document.getElementById("sidebar-email");
     const userAvatar = document.getElementById("user-avatar");
     const topAvatar = document.getElementById("top-avatar");
-
     if (sidebarName) sidebarName.textContent = fullName;
     if (sidebarEmail) sidebarEmail.textContent = email;
-
     if (userAvatar) userAvatar.textContent = initial;
     if (topAvatar) topAvatar.textContent = initial;
 }
 
-
-// --------------------------------------------------
-// DASHBOARD INITIALIZATION
-// --------------------------------------------------
-
 async function initializeDashboard() {
-
     try {
-
         const { data, error } = await supabase.auth.getSession();
-
         if (error || !data.session) {
             window.location.href = "login.html";
             return;
         }
-
         currentSession = data.session;
-
         const user = currentSession.user;
-
-        const fullName =
-            user.user_metadata?.full_name ||
-            user.email?.split("@")[0] ||
-            "User";
-
-        updateUserDetails(
-            fullName,
-            user.email || ""
-        );
-
-        await Promise.all([
-            loadProfile(currentSession.access_token),
-            loadReports(currentSession.access_token)
-        ]);
-
+        const fullName = user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
+        updateUserDetails(fullName, user.email || "");
+        await Promise.all([loadProfile(currentSession.access_token), loadReports(currentSession.access_token)]);
     } catch (error) {
-
-        console.error(
-            "Dashboard initialization error:",
-            error
-        );
-
+        console.error("Dashboard initialization error:", error);
     }
 }
-
-
-// --------------------------------------------------
-// LOAD PROFILE
-// --------------------------------------------------
 
 async function loadProfile(accessToken) {
-
     try {
-
-        const response = await fetch(
-            `${API_BASE_URL}/profile/me`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Could not load profile");
-        }
-
+        const response = await fetch(`${API_BASE_URL}/profile/me`, {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        if (!response.ok) throw new Error("Could not load profile");
         const profile = await response.json();
-
-        const fullName =
-            profile.full_name ||
-            profile.username;
-
+        const fullName = profile.full_name || profile.username;
         if (fullName) {
-
-            const currentEmail =
-                document.getElementById("sidebar-email")?.textContent || "";
-
-            updateUserDetails(fullName, currentEmail);
-
+            const email = document.getElementById("sidebar-email")?.textContent || "";
+            updateUserDetails(fullName, email);
         }
-
     } catch (error) {
-
-        console.error(
-            "Profile loading error:",
-            error
-        );
-
+        console.error("Profile loading error:", error);
     }
 }
-
-
-// --------------------------------------------------
-// LOAD REPORTS
-// --------------------------------------------------
 
 async function loadReports(accessToken) {
-
     try {
-
-        const response = await fetch(
-            `${API_BASE_URL}/reports/`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Could not load reports");
-        }
-
-        const reports = await response.json();
-
-        renderReports(reports);
-
+        const response = await fetch(`${API_BASE_URL}/reports/`, {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        if (!response.ok) throw new Error("Could not load reports");
+        allReports = await response.json();
+        renderReports(allReports);
+        updateOverview(allReports);
     } catch (error) {
-
-        console.error(
-            "Reports loading error:",
-            error
-        );
-
-        reportsContainer.replaceChildren();
-
-        const message = document.createElement("p");
-
-        message.className = "empty-state";
-
-        message.textContent =
-            "Unable to load reports. Make sure your backend is running.";
-
-        reportsContainer.appendChild(message);
-
+        console.error("Reports loading error:", error);
+        const message = "Unable to load reports. Make sure your backend is running.";
+        [reportsContainer, overviewReports].forEach(container => {
+            container.replaceChildren();
+            const p = document.createElement("p");
+            p.className = "empty-state";
+            p.textContent = message;
+            container.appendChild(p);
+        });
     }
 }
 
-
-// --------------------------------------------------
-// RENDER REPORTS
-// --------------------------------------------------
+function createReportCard(report) {
+    const card = document.createElement("article");
+    card.className = "report-card";
+    const heading = document.createElement("h3");
+    heading.textContent = report.material_types?.length ? report.material_types.join(", ") : "Waste analysis";
+    const description = document.createElement("p");
+    description.textContent = `${report.detected_objects?.length || 0} objects detected`;
+    const date = document.createElement("span");
+    date.className = "report-date";
+    date.textContent = report.created_at ? new Date(report.created_at).toLocaleString() : "Date unavailable";
+    card.append(heading, description, date);
+    return card;
+}
 
 function renderReports(reports) {
-
     reportsContainer.replaceChildren();
+    overviewReports.replaceChildren();
+    const safeReports = Array.isArray(reports) ? reports : [];
+    document.getElementById("reports-count").textContent = `${safeReports.length} ${safeReports.length === 1 ? "report" : "reports"}`;
 
-    if (!Array.isArray(reports) || reports.length === 0) {
-
-        const emptyMessage = document.createElement("p");
-
-        emptyMessage.className = "empty-state";
-
-        emptyMessage.textContent =
-            "No reports yet. Your waste analysis reports will appear here.";
-
-        reportsContainer.appendChild(emptyMessage);
-
-        document.getElementById("total-analyses").textContent = "0";
-        document.getElementById("materials-count").textContent = "0";
-        document.getElementById("recent-activity").textContent = "None";
-
+    if (!safeReports.length) {
+        [reportsContainer, overviewReports].forEach(container => {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No reports yet. Your waste analysis reports will appear here.";
+            container.appendChild(empty);
+        });
         return;
     }
 
-    document.getElementById("total-analyses").textContent =
-        reports.length;
-
-    const materials = new Set();
-
-    reports.forEach(report => {
-
-        (report.material_types || []).forEach(material => {
-            materials.add(material);
-        });
-
-    });
-
-    document.getElementById("materials-count").textContent =
-        materials.size;
-
-    const latestDate = reports[0].created_at
-        ? new Date(reports[0].created_at).toLocaleDateString()
-        : "Available";
-
-    document.getElementById("recent-activity").textContent =
-        latestDate;
-
-    reports.slice(0, 5).forEach(report => {
-
-        const card = document.createElement("article");
-        card.className = "report-card";
-
-        const info = document.createElement("div");
-        info.className = "report-info";
-
-        const heading = document.createElement("h3");
-
-        heading.textContent =
-            report.material_types?.length
-                ? report.material_types.join(", ")
-                : "Waste analysis";
-
-        const description = document.createElement("p");
-
-        description.textContent =
-            `${report.detected_objects?.length || 0} objects detected`;
-
-        const date = document.createElement("span");
-
-        date.className = "report-date";
-
-        date.textContent = report.created_at
-            ? new Date(report.created_at).toLocaleDateString()
-            : "Date unavailable";
-
-        info.append(heading, description);
-
-        card.append(info, date);
-
-        reportsContainer.appendChild(card);
-
-    });
-
+    safeReports.forEach(report => reportsContainer.appendChild(createReportCard(report)));
+    safeReports.slice(0, 3).forEach(report => overviewReports.appendChild(createReportCard(report)));
 }
 
+function updateOverview(reports) {
+    const total = reports.length;
+    const materialCounts = new Map();
+    const activityCounts = new Map();
+    const uniqueMaterials = new Set();
 
-// --------------------------------------------------
-// IMAGE PREVIEW
-// --------------------------------------------------
+    reports.forEach(report => {
+        (report.material_types || []).forEach(material => {
+            const name = String(material);
+            uniqueMaterials.add(name);
+            materialCounts.set(name, (materialCounts.get(name) || 0) + 1);
+        });
+        if (report.created_at) {
+            const date = new Date(report.created_at);
+            const key = date.toLocaleDateString("en", { month: "short", day: "numeric" });
+            activityCounts.set(key, (activityCounts.get(key) || 0) + 1);
+        }
+    });
+
+    document.getElementById("total-analyses").textContent = total;
+    document.getElementById("materials-count").textContent = uniqueMaterials.size;
+    document.getElementById("recent-activity").textContent = reports[0]?.created_at
+        ? new Date(reports[0].created_at).toLocaleDateString()
+        : "None";
+
+    renderMaterialsChart(materialCounts);
+    renderActivityChart(reports);
+}
+
+function renderMaterialsChart(counts) {
+    const container = document.getElementById("materials-chart");
+    container.replaceChildren();
+    const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
+    if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "chart-empty";
+        empty.textContent = "Material statistics will appear after your first analysis.";
+        container.appendChild(empty);
+        return;
+    }
+    const max = Math.max(...entries.map(item => item[1]));
+    entries.forEach(([name, count]) => {
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = name;
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("span");
+        fill.className = "bar-fill";
+        fill.style.width = `${Math.max(8, (count / max) * 100)}%`;
+        track.appendChild(fill);
+        const value = document.createElement("strong");
+        value.className = "bar-value";
+        value.textContent = count;
+        row.append(label, track, value);
+        container.appendChild(row);
+    });
+}
+
+function renderActivityChart(reports) {
+    const container = document.getElementById("activity-chart");
+    container.replaceChildren();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - i);
+        days.push({ date, count: 0, label: date.toLocaleDateString("en", { weekday: "short" }) });
+    }
+    reports.forEach(report => {
+        if (!report.created_at) return;
+        const date = new Date(report.created_at);
+        const day = days.find(item => item.date.toDateString() === date.toDateString());
+        if (day) day.count++;
+    });
+    const max = Math.max(1, ...days.map(day => day.count));
+    days.forEach(day => {
+        const column = document.createElement("div");
+        column.className = "activity-column";
+        const count = document.createElement("strong");
+        count.textContent = day.count;
+        const track = document.createElement("div");
+        track.className = "activity-bar-track";
+        const bar = document.createElement("span");
+        bar.className = "activity-bar";
+        bar.style.height = `${Math.max(day.count ? 12 : 3, (day.count / max) * 100)}%`;
+        track.appendChild(bar);
+        const label = document.createElement("small");
+        label.textContent = day.label;
+        column.append(count, track, label);
+        container.appendChild(column);
+    });
+}
 
 imageInput.addEventListener("change", () => {
-
     const file = imageInput.files[0];
-
-    const selectedFile = document.getElementById("selected-file");
-    const previewContainer = document.getElementById(
-        "image-preview-container"
-    );
-
+    const previewContainer = document.getElementById("image-preview-container");
     const preview = document.getElementById("image-preview");
-
+    const selectedFile = document.getElementById("selected-file");
     uploadMessage.textContent = "";
 
-    // Clear previous preview URL
     if (selectedImageUrl) {
-
         URL.revokeObjectURL(selectedImageUrl);
-
         selectedImageUrl = null;
-
     }
-
-    // Reset previous results
     document.getElementById("analysis-results").hidden = true;
-
     analyzeButton.disabled = true;
 
     if (!file) {
-
+        uploadContent.classList.remove("has-image");
+        previewContainer.hidden = true;
+        analyzeButton.hidden = true;
         selectedFile.textContent = "No image selected";
-
-        previewContainer.style.display = "none";
-
         return;
-
     }
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
-
         imageInput.value = "";
-
-        selectedFile.textContent = "No image selected";
-
-        previewContainer.style.display = "none";
-
-        uploadMessage.textContent =
-            "Please select a JPG, PNG or WEBP image.";
-
+        uploadContent.classList.remove("has-image");
+        previewContainer.hidden = true;
+        analyzeButton.hidden = true;
+        uploadMessage.textContent = "Please select a JPG, PNG or WEBP image.";
         return;
-
     }
-
     if (file.size > 5 * 1024 * 1024) {
-
         imageInput.value = "";
-
-        selectedFile.textContent = "No image selected";
-
-        previewContainer.style.display = "none";
-
-        uploadMessage.textContent =
-            "Image size must not exceed 5 MB.";
-
+        uploadContent.classList.remove("has-image");
+        previewContainer.hidden = true;
+        analyzeButton.hidden = true;
+        uploadMessage.textContent = "Image size must not exceed 5 MB.";
         return;
-
     }
 
     selectedFile.textContent = file.name;
-
     selectedImageUrl = URL.createObjectURL(file);
-
     preview.src = selectedImageUrl;
-
-    previewContainer.style.display = "block";
-
+    previewContainer.hidden = false;
+    analyzeButton.hidden = false;
     analyzeButton.disabled = false;
-
+    uploadContent.classList.add("has-image");
 });
 
-
-// --------------------------------------------------
-// ANALYZE WASTE IMAGE
-// --------------------------------------------------
-
 async function analyzeWaste() {
-
     const file = imageInput.files[0];
-
     if (!file) {
-
-        uploadMessage.textContent =
-            "Please select an image first.";
-
+        uploadMessage.textContent = "Please select an image first.";
         return;
-
     }
-
     if (!currentSession) {
-
-        uploadMessage.textContent =
-            "Your session has expired. Please log in again.";
-
+        uploadMessage.textContent = "Your session has expired. Please log in again.";
         return;
-
     }
 
     analyzeButton.disabled = true;
-
     analyzeButton.textContent = "Analyzing...";
-
-    uploadMessage.textContent =
-        "AI is analyzing your image. Please wait.";
-
+    uploadMessage.textContent = "AI is analyzing your image. Please wait.";
     uploadMessage.style.color = "#718076";
-
     document.getElementById("analysis-results").hidden = true;
 
     try {
-
         const formData = new FormData();
-
-        // Must match the FastAPI parameter name: file
         formData.append("file", file);
-
-        const response = await fetch(
-            `${API_BASE_URL}/reports/analyze`,
-            {
-                method: "POST",
-
-                headers: {
-                    Authorization: `Bearer ${currentSession.access_token}`
-                },
-
-                body: formData
-            }
-        );
-
+        const response = await fetch(`${API_BASE_URL}/reports/analyze`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${currentSession.access_token}` },
+            body: formData
+        });
         const result = await response.json();
-
-        if (!response.ok) {
-
-            throw new Error(
-                result.detail || "Waste analysis failed."
-            );
-
-        }
+        if (!response.ok) throw new Error(result.detail || "Waste analysis failed.");
 
         renderAnalysisResults(result);
-
-        uploadMessage.textContent =
-            "Analysis completed successfully.";
-
+        uploadMessage.textContent = "Analysis completed successfully.";
         uploadMessage.style.color = "#2d6a4f";
-
-        // Refresh report list and dashboard statistics
         await loadReports(currentSession.access_token);
-
     } catch (error) {
-
         console.error("Waste analysis error:", error);
-
-        uploadMessage.textContent =
-            error.message || "Something went wrong during analysis.";
-
+        uploadMessage.textContent = error.message || "Something went wrong during analysis.";
         uploadMessage.style.color = "#b63d3d";
-
     } finally {
-
         analyzeButton.disabled = false;
-
         analyzeButton.textContent = "Analyze image";
-
     }
-
 }
-
-
-// --------------------------------------------------
-// DISPLAY ANALYSIS RESULTS
-// --------------------------------------------------
-
 
 function renderAnalysisResults(report) {
     const resultsContainer = document.getElementById("analysis-results");
@@ -765,45 +510,18 @@ function renderAnalysisResults(report) {
 }
 
 
-// --------------------------------------------------
-// ANALYZE BUTTON
-// --------------------------------------------------
-
-analyzeButton.addEventListener(
-    "click",
-    analyzeWaste
-);
-
-
-// --------------------------------------------------
-// LOGOUT
-// --------------------------------------------------
+analyzeButton.addEventListener("click", analyzeWaste);
 
 logoutButton.addEventListener("click", async () => {
-
     logoutButton.disabled = true;
-
     const { error } = await supabase.auth.signOut();
-
     if (error) {
-
         console.error("Logout error:", error);
-
         logoutButton.disabled = false;
-
         alert("Could not sign out. Please try again.");
-
         return;
-
     }
-
     window.location.href = "login.html";
-
 });
-
-
-// --------------------------------------------------
-// START DASHBOARD
-// --------------------------------------------------
 
 initializeDashboard();

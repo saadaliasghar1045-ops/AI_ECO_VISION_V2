@@ -16,22 +16,41 @@ let selectedImageUrl = null;
 let currentSession = null;
 let allReports = [];
 
-function setSidebarState(collapsed) {
+function setSidebarState(collapsed, persist = true) {
     appLayout.classList.toggle("sidebar-collapsed", collapsed);
     sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
     sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
     sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
-    localStorage.setItem("ecovision-sidebar-collapsed", String(collapsed));
+    if (persist) localStorage.setItem("ecovision-sidebar-collapsed", String(collapsed));
 }
+
+const isMobile = () => window.innerWidth <= 650;
 
 if (appLayout && sidebar && sidebarToggle) {
     const savedState = localStorage.getItem("ecovision-sidebar-collapsed");
-    setSidebarState(window.innerWidth <= 650 ? true : savedState !== "false");
+    setSidebarState(isMobile() ? true : savedState !== "false", !isMobile());
+    // on phones the open sidebar is an overlay, so close it when the page is tapped
+    document.addEventListener("click", event => {
+        if (isMobile() && !appLayout.classList.contains("sidebar-collapsed") && !sidebar.contains(event.target)) {
+            setSidebarState(true, false);
+        }
+    });
+    document.getElementById("menu-toggle")?.addEventListener("click", event => {
+        event.stopPropagation();
+        setSidebarState(false, false);
+    });
     sidebarToggle.addEventListener("click", event => {
         event.stopPropagation();
-        setSidebarState(!appLayout.classList.contains("sidebar-collapsed"));
+        setSidebarState(!appLayout.classList.contains("sidebar-collapsed"), !isMobile());
     });
 }
+
+const themeToggle = document.getElementById("theme-toggle");
+themeToggle?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("ecovision-theme", next);
+});
 
 const navLinks = document.querySelectorAll(".nav-link[data-page]");
 const pageViews = document.querySelectorAll(".page-view[data-view]");
@@ -53,6 +72,7 @@ function showPage(pageName, updateHash = true) {
 navLinks.forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
     showPage(link.dataset.page);
+    if (isMobile()) setSidebarState(true, false);
 }));
 document.querySelectorAll("[data-page-link]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
@@ -60,6 +80,15 @@ document.querySelectorAll("[data-page-link]").forEach(link => link.addEventListe
 }));
 window.addEventListener("hashchange", () => showPage(location.hash.slice(1), false));
 showPage(location.hash.slice(1) || "overview", false);
+
+const topbarDate = document.getElementById("topbar-date");
+if (topbarDate) {
+    topbarDate.textContent = new Date().toLocaleDateString("en", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+    });
+}
 
 function updateUserDetails(fullName, email) {
     const initial = (fullName || "U").trim().charAt(0).toUpperCase() || "U";
@@ -129,6 +158,15 @@ async function loadReports(accessToken) {
     }
 }
 
+function countRecyclable(objects) {
+    const list = Array.isArray(objects) ? objects : [];
+    return {
+        total: list.length,
+        recyclable: list.filter(item => item.recyclable === true).length,
+        notRecyclable: list.filter(item => item.recyclable === false).length
+    };
+}
+
 function createReportCard(report) {
     const card = document.createElement("article");
     card.className = "report-card";
@@ -139,7 +177,19 @@ function createReportCard(report) {
     const date = document.createElement("span");
     date.className = "report-date";
     date.textContent = report.created_at ? new Date(report.created_at).toLocaleString() : "Date unavailable";
-    card.append(heading, description, date);
+
+    const { recyclable, total } = countRecyclable(report.detected_objects);
+    card.append(heading, description);
+    if (total) {
+        const badges = document.createElement("div");
+        badges.className = "report-badges";
+        const badge = document.createElement("span");
+        badge.className = "recycling-status is-recyclable";
+        badge.textContent = `${recyclable}/${total} recyclable`;
+        badges.appendChild(badge);
+        card.appendChild(badges);
+    }
+    card.appendChild(date);
     return card;
 }
 
@@ -168,8 +218,14 @@ function updateOverview(reports) {
     const materialCounts = new Map();
     const activityCounts = new Map();
     const uniqueMaterials = new Set();
+    const recycling = { total: 0, recyclable: 0, notRecyclable: 0 };
 
     reports.forEach(report => {
+        const counts = countRecyclable(report.detected_objects);
+        recycling.total += counts.total;
+        recycling.recyclable += counts.recyclable;
+        recycling.notRecyclable += counts.notRecyclable;
+
         (report.material_types || []).forEach(material => {
             const name = String(material);
             uniqueMaterials.add(name);
@@ -188,8 +244,69 @@ function updateOverview(reports) {
         ? new Date(reports[0].created_at).toLocaleDateString()
         : "None";
 
+    const rate = recycling.total ? Math.round((recycling.recyclable / recycling.total) * 100) : 0;
+    document.getElementById("recycling-rate").textContent = `${rate}%`;
+
     renderMaterialsChart(materialCounts);
     renderActivityChart(reports);
+    renderRecyclabilityChart(recycling);
+}
+
+function renderRecyclabilityChart({ total, recyclable, notRecyclable }) {
+    const container = document.getElementById("recyclability-chart");
+    container.replaceChildren();
+
+    if (!total) {
+        const empty = document.createElement("p");
+        empty.className = "chart-empty";
+        empty.textContent = "Recycling data will appear after your first analysis.";
+        container.appendChild(empty);
+        return;
+    }
+
+    const unknown = total - recyclable - notRecyclable;
+    const yesEnd = (recyclable / total) * 100;
+    const noEnd = yesEnd + (notRecyclable / total) * 100;
+
+    const layout = document.createElement("div");
+    layout.className = "donut-layout";
+
+    const donut = document.createElement("div");
+    donut.className = "donut";
+    donut.style.setProperty("--yes-end", `${yesEnd}%`);
+    donut.style.setProperty("--no-end", `${noEnd}%`);
+    donut.setAttribute("role", "img");
+    donut.setAttribute("aria-label", `${Math.round(yesEnd)}% of detected objects are recyclable`);
+
+    const center = document.createElement("div");
+    center.className = "donut-center";
+    const percent = document.createElement("strong");
+    percent.textContent = `${Math.round(yesEnd)}%`;
+    const caption = document.createElement("span");
+    caption.textContent = "recyclable";
+    center.append(percent, caption);
+    donut.appendChild(center);
+
+    const legend = document.createElement("ul");
+    legend.className = "donut-legend";
+    [
+        ["yes", "Recyclable", recyclable],
+        ["no", "Not recyclable", notRecyclable],
+        ["unknown", "Unknown", unknown]
+    ].forEach(([type, label, value]) => {
+        const item = document.createElement("li");
+        const dot = document.createElement("span");
+        dot.className = `dot ${type}`;
+        const name = document.createElement("span");
+        name.textContent = label;
+        const count = document.createElement("b");
+        count.textContent = value;
+        item.append(dot, name, count);
+        legend.appendChild(item);
+    });
+
+    layout.append(donut, legend);
+    container.appendChild(layout);
 }
 
 function renderMaterialsChart(counts) {
@@ -210,6 +327,7 @@ function renderMaterialsChart(counts) {
         const label = document.createElement("span");
         label.className = "bar-label";
         label.textContent = name;
+        label.title = name;
         const track = document.createElement("div");
         track.className = "bar-track";
         const fill = document.createElement("span");
@@ -241,9 +359,11 @@ function renderActivityChart(reports) {
         if (day) day.count++;
     });
     const max = Math.max(1, ...days.map(day => day.count));
-    days.forEach(day => {
+    days.forEach((day, index) => {
         const column = document.createElement("div");
         column.className = "activity-column";
+        column.classList.toggle("is-today", index === days.length - 1);
+        column.title = `${day.label}: ${day.count} ${day.count === 1 ? "analysis" : "analyses"}`;
         const count = document.createElement("strong");
         count.textContent = day.count;
         const track = document.createElement("div");
@@ -265,6 +385,7 @@ imageInput.addEventListener("change", () => {
     const preview = document.getElementById("image-preview");
     const selectedFile = document.getElementById("selected-file");
     uploadMessage.textContent = "";
+    delete uploadMessage.dataset.state;
 
     if (selectedImageUrl) {
         URL.revokeObjectURL(selectedImageUrl);
@@ -308,6 +429,25 @@ imageInput.addEventListener("change", () => {
     uploadContent.classList.add("has-image");
 });
 
+["dragenter", "dragover"].forEach(type => uploadContent.addEventListener(type, event => {
+    event.preventDefault();
+    uploadContent.classList.add("is-dragging");
+}));
+
+["dragleave", "drop"].forEach(type => uploadContent.addEventListener(type, event => {
+    event.preventDefault();
+    uploadContent.classList.remove("is-dragging");
+}));
+
+uploadContent.addEventListener("drop", event => {
+    const [file] = event.dataTransfer.files;
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    imageInput.files = transfer.files;
+    imageInput.dispatchEvent(new Event("change"));
+});
+
 async function analyzeWaste() {
     const file = imageInput.files[0];
     if (!file) {
@@ -322,7 +462,7 @@ async function analyzeWaste() {
     analyzeButton.disabled = true;
     analyzeButton.textContent = "Analyzing...";
     uploadMessage.textContent = "AI is analyzing your image. Please wait.";
-    uploadMessage.style.color = "#718076";
+    uploadMessage.dataset.state = "loading";
     document.getElementById("analysis-results").hidden = true;
 
     try {
@@ -338,12 +478,12 @@ async function analyzeWaste() {
 
         renderAnalysisResults(result);
         uploadMessage.textContent = "Analysis completed successfully.";
-        uploadMessage.style.color = "#2d6a4f";
+        uploadMessage.dataset.state = "success";
         await loadReports(currentSession.access_token);
     } catch (error) {
         console.error("Waste analysis error:", error);
         uploadMessage.textContent = error.message || "Something went wrong during analysis.";
-        uploadMessage.style.color = "#b63d3d";
+        uploadMessage.dataset.state = "error";
     } finally {
         analyzeButton.disabled = false;
         analyzeButton.textContent = "Analyze image";

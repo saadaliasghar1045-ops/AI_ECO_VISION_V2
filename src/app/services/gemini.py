@@ -42,10 +42,6 @@ class WasteAnalysis(BaseModel):
     diy_suggestion: DIYSuggestion | None = None
 
 
-# --------------------------------------------------
-# IMAGE ANALYSIS
-# --------------------------------------------------
-
 async def analyze_waste_image(
     image_data: bytes,
     mime_type: str,

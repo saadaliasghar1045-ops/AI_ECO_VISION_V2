@@ -93,13 +93,50 @@ export async function analyzeImage(token, file) {
 }
 
 
-export async function addBucketItem(token, item) {
+// export async function addBucketItem(token, item) {
+//     return apiRequest("/bucket/", {
+//         method: "POST",
+//         token,
+//         headers: {
+//             "Content-Type": "application/json"
+//         },
+//         body: JSON.stringify(item)
+//     });
+// }
+
+// Bucket page content 
+
+
+export async function fetchBucket(token) {
+    return apiRequest("/bucket/", { token });
+}
+
+export async function addBucketItem(token, payload) {
     return apiRequest("/bucket/", {
         method: "POST",
         token,
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(item)
+        body: JSON.stringify(payload)
     });
 }
+
+export async function updateBucketItem(token, itemId, payload) {
+    return apiRequest(`/bucket/${itemId}`, {
+        method: "PATCH",
+        token,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    });
+}
+
+export async function deleteBucketItem(token, itemId) {
+    return apiRequest(`/bucket/${itemId}`, {
+        method: "DELETE",
+        token
+    });
+}
+

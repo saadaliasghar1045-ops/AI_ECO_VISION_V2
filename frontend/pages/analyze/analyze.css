@@ -479,6 +479,14 @@
     overflow-wrap: anywhere;
 }
 
+#disposal-guidance p {
+    margin: 0 0 8px;
+}
+
+#disposal-guidance p:last-child {
+    margin-bottom: 0;
+}
+
 /* =========================================
    15. DIY ADVICE
 ========================================= */
@@ -534,7 +542,226 @@
 }
 
 /* =========================================
-   16. RESPONSIVE
+   16. KABARIA PRICE DIALOG
+========================================= */
+
+.bucket-price-dialog {
+    width: min(440px, calc(100% - 30px));
+    max-width: 440px;
+    padding: 0;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--container-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+}
+
+.bucket-price-dialog::backdrop {
+    background: rgba(10, 20, 25, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.bucket-price-form {
+    padding: 22px;
+}
+
+.bucket-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.bucket-dialog-eyebrow {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: var(--weight-bold);
+    letter-spacing: 1.1px;
+}
+
+.bucket-dialog-header h3 {
+    margin-top: 5px;
+    color: var(--text);
+    font-size: var(--font-lg);
+    font-weight: var(--weight-bold);
+}
+
+.bucket-dialog-close {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.bucket-dialog-close:hover {
+    color: var(--text);
+    background: var(--surface-green);
+}
+
+.bucket-dialog-description {
+    margin-top: 13px;
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    line-height: 1.6;
+}
+
+.bucket-dialog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px;
+    margin-top: 17px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.bucket-dialog-item-label {
+    color: var(--muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+}
+
+.bucket-dialog-item strong {
+    color: var(--text);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.bucket-dialog-item > span:last-child {
+    color: var(--text-secondary);
+    font-size: var(--font-xs);
+}
+
+.bucket-price-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-semibold);
+}
+
+.optional-label {
+    color: var(--muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-medium);
+}
+
+.bucket-price-input-wrap {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bucket-price-input-wrap:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--surface-green);
+}
+
+.bucket-price-input-wrap > span {
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
+}
+
+.bucket-price-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: var(--font-sm);
+}
+
+.bucket-price-input-wrap input::placeholder {
+    color: var(--muted);
+}
+
+.bucket-price-hint {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: var(--font-xs);
+    line-height: 1.5;
+}
+
+.bucket-dialog-error {
+    margin-top: 12px;
+    color: var(--danger);
+    font-size: var(--font-xs);
+    line-height: 1.5;
+}
+
+.bucket-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.bucket-dialog-cancel,
+.bucket-dialog-submit {
+    min-height: 39px;
+    padding: 0 15px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.bucket-dialog-cancel {
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+}
+
+.bucket-dialog-cancel:hover {
+    color: var(--text);
+    background: var(--surface-soft);
+}
+
+.bucket-dialog-submit {
+    color: var(--white);
+    background: var(--green);
+    border: 1px solid var(--green);
+}
+
+.bucket-dialog-submit:hover:not(:disabled) {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+}
+
+.bucket-dialog-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   17. RESPONSIVE
 ========================================= */
 
 @media (max-width: 650px) {
@@ -561,6 +788,7 @@
 
     .object-profile-header {
         align-items: flex-start;
+        flex-direction: column;
     }
 
     .object-profile-actions {
@@ -570,6 +798,10 @@
     .bucket-add-btn {
         width: 100%;
     }
+
+    .bucket-price-form {
+        padding: 18px;
+    }
 }
 
 @media (max-width: 390px) {
@@ -577,4 +809,186 @@
         align-items: flex-start;
         flex-direction: column;
     }
+
+    .bucket-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .bucket-dialog-cancel,
+    .bucket-dialog-submit {
+        width: 100%;
+    }
 }
+
+
+/* =========================================
+   FIX: HIDDEN UPLOAD CONTROLS
+========================================= */
+
+.analyze-btn[hidden],
+.remove-image-btn[hidden],
+.image-preview-container[hidden],
+.analysis-results[hidden],
+#diy-suggestion[hidden],
+.bucket-dialog-error[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   REMOVE PHOTO BUTTON
+========================================= */
+
+.remove-image-btn {
+    min-height: 39px;
+    display: block;
+    margin: 10px auto 0;
+    padding: 0 17px;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    font: inherit;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.remove-image-btn:hover {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+}
+
+.remove-image-btn[hidden] {
+    display: none !important;
+}
+
+
+
+/* =========================================
+   FIX: CENTER KABARIA PRICE POPUP
+========================================= */
+
+dialog.bucket-price-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(440px, calc(100% - 30px));
+    max-width: 440px;
+    max-height: calc(100% - 32px);
+    overflow: auto;
+
+    padding: 0;
+    border: 1px solid var(--container-border);
+    border-radius: 16px;
+
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+dialog.bucket-price-dialog[open] {
+    display: block;
+}
+
+dialog.bucket-price-dialog::backdrop {
+    background: rgba(10, 20, 25, 0.58);
+    backdrop-filter: blur(4px);
+}
+
+.bucket-price-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+
+/* =========================================
+   AI IMAGE SCANNING ANIMATION
+========================================= */
+
+.image-preview-container {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.image-preview-container.is-analyzing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            180deg,
+            transparent 0%,
+            rgba(18, 154, 114, 0.07) 45%,
+            rgba(18, 154, 114, 0.13) 50%,
+            rgba(18, 154, 114, 0.07) 55%,
+            transparent 100%
+        );
+}
+
+.image-preview-container.is-analyzing .image-preview,
+.image-preview-container.is-analyzing #image-preview {
+    filter: brightness(0.72) saturate(0.85);
+    transform: scale(1.015);
+}
+
+.image-preview-container.is-analyzing::before {
+    content: "";
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #35e6ad 20%,
+        #a4ffe0 50%,
+        #35e6ad 80%,
+        transparent
+    );
+    box-shadow:
+        0 0 10px rgba(53, 230, 173, 0.9),
+        0 0 28px rgba(53, 230, 173, 0.55);
+    animation: ecoVisionScan 2.2s ease-in-out infinite;
+}
+
+.image-preview-container.is-analyzing {
+    outline: 1px solid rgba(53, 230, 173, 0.65);
+    box-shadow:
+        0 0 0 3px rgba(53, 230, 173, 0.08),
+        0 0 24px rgba(53, 230, 173, 0.14);
+}
+
+@keyframes ecoVisionScan {
+    0% {
+        top: 0;
+        opacity: 0;
+    }
+    8% {
+        opacity: 1;
+    }
+    92% {
+        opacity: 1;
+    }
+    100% {
+        top: calc(100% - 3px);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .image-preview-container.is-analyzing::before {
+        animation: none;
+        top: 50%;
+        opacity: 1;
+    }
+}
+
+

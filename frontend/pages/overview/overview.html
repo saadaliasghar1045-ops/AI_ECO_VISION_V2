@@ -1,0 +1,62 @@
+<section class="page-view" data-view="overview">
+    <div class="stats-grid overview-stats">
+        <article class="stat-card">
+            <div class="stat-card-heading"><span>Total analyses</span><span class="stat-icon green-icon"><img src="../assets/icons/scan.svg" alt=""></span></div>
+            <h2 id="total-analyses">0</h2>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-heading"><span>Materials identified</span><span class="stat-icon mint-icon"><img src="../assets/icons/leaf.svg" alt=""></span></div>
+            <h2 id="materials-count">0</h2>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-heading"><span>Recent activity</span><span class="stat-icon blue-icon"><img src="../assets/icons/activity.svg" alt=""></span></div>
+            <h2 class="activity-value" id="recent-activity">None</h2>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-heading">
+                <span>Recycling rate</span>
+                <span class="stat-icon sky-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 19H4v-3"/><path d="M4 16a8 8 0 0 0 14 2"/>
+                        <path d="M17 5h3v3"/><path d="M20 8a8 8 0 0 0-14-2"/>
+                    </svg>
+                </span>
+            </div>
+            <h2 id="recycling-rate">0%</h2>
+        </article>
+    </div>
+
+    <div class="charts-grid">
+        <section class="content-section chart-section">
+            <div class="section-heading"><div><h2>Analysis history</h2></div><span class="chart-note">Last 7 days</span></div>
+            <div id="activity-chart" class="activity-chart" aria-live="polite">
+                <p class="chart-empty">Your recent activity will appear here.</p>
+            </div>
+        </section>
+        <section class="content-section chart-section">
+            <div class="section-heading"><div><h2>Recycling split</h2></div><span class="chart-note">Detected objects</span></div>
+            <div id="recyclability-chart" class="donut-chart" aria-live="polite">
+                <p class="chart-empty">Recycling data will appear after your first analysis.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="charts-grid is-single">
+        <section class="content-section chart-section">
+            <div class="section-heading"><div><h2>Identified materials</h2></div><span class="chart-note">All saved reports</span></div>
+            <div id="materials-chart" class="bar-chart" aria-live="polite">
+                <p class="chart-empty">Material statistics will appear after your first analysis.</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="content-section overview-latest">
+        <div class="section-heading">
+            <div><h2>Recent reports</h2></div>
+            <a class="text-link" href="#reports" data-page-link="reports">View all reports</a>
+        </div>
+        <div id="overview-reports" class="reports-container compact-reports">
+            <p class="empty-state">Loading your reports...</p>
+        </div>
+    </section>
+</section>

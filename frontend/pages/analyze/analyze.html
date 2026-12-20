@@ -1,0 +1,30 @@
+<section class="page-view" data-view="analyze">
+    <section class="content-section" id="analyze">
+        <div class="section-heading"><div><h2>Analyze waste</h2></div></div>
+        <div class="upload-card">
+            <div class="upload-content" id="upload-content">
+                <div class="upload-icon"><img src="../assets/icons/upload.svg" alt=""></div>
+                <h3>Select a waste image</h3>
+                <label for="waste-image" class="upload-btn">Choose image</label>
+                <input type="file" id="waste-image" accept="image/jpeg,image/png,image/webp" hidden>
+                <p id="selected-file" class="selected-file">No image selected</p>
+                <div id="image-preview-container" class="image-preview-container" hidden>
+                    <img id="image-preview" alt="Selected waste image preview">
+                </div>
+                <button type="button" id="analyze-btn" class="analyze-btn" hidden>Analyze image</button>
+                <p class="upload-note">Maximum image size: 5 MB</p>
+                <p id="upload-message" class="upload-message" role="status" aria-live="polite"></p>
+            </div>
+        </div>
+
+        <div id="analysis-results" class="analysis-results" hidden>
+            <div class="results-header"><h2>Analysis results</h2><span id="analysis-provider">Gemini AI</span></div>
+            <div class="results-body">
+                <div class="result-group"><h3>Detected objects</h3><div id="detected-objects" class="detected-objects"></div></div>
+                <div class="result-group"><h3>Identified materials</h3><div id="material-types" class="material-types"></div></div>
+                <div class="result-group"><h3>Disposal guidance</h3><div id="disposal-guidance"></div></div>
+                <div class="result-group diy-result-group" id="diy-suggestion" hidden></div>
+            </div>
+        </div>
+    </section>
+</section>

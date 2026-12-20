@@ -255,4 +255,80 @@ logoutButton?.addEventListener("click", async () => {
     window.location.href = "login.html";
 });
 
+
+
+/* =========================================
+   PROFILE: shell hooks
+   (paste at the very end of dashboard.js)
+   The page itself lives in pages/profile/.
+========================================= */
+
+function paintShellAvatar(element, url) {
+    if (!element) return;
+    element.dataset.photo = url || "";
+
+    if (!url) {
+        element.style.backgroundImage = "";
+        element.classList.remove("has-photo");
+        return;
+    }
+
+    const image = new Image();
+    image.onload = () => {
+        if (element.dataset.photo !== url) return;
+        element.style.backgroundImage = `url("${new URL(url, location.href).href}")`;
+        element.classList.add("has-photo");
+    };
+    image.onerror = () => {
+        if (element.dataset.photo !== url) return;
+        element.style.backgroundImage = "";
+        element.classList.remove("has-photo");
+    };
+    image.src = url;
+}
+
+function applyProfileIdentity(profile, updateName = false) {
+    paintShellAvatar(document.getElementById("user-avatar"), profile.avatar_url);
+    paintShellAvatar(document.getElementById("top-avatar"), profile.avatar_url);
+
+    if (updateName) {
+        const email = currentSession?.user?.email || "";
+        updateUserDetails(profile.full_name || profile.username || email.split("@")[0] || "User", email);
+    }
+}
+
+// the profile page announces a saved profile so the sidebar and topbar stay in sync
+window.addEventListener("ecovision:profile-updated", event => {
+    if (event.detail?.profile) applyProfileIdentity(event.detail.profile, true);
+});
+
+// clicking either avatar opens the profile page
+[document.getElementById("user-avatar"), document.getElementById("top-avatar")].forEach(avatar => {
+    if (!avatar) return;
+    avatar.classList.add("is-clickable");
+    avatar.setAttribute("role", "link");
+    avatar.tabIndex = 0;
+    avatar.title = "Open profile";
+
+    const open = () => {
+        showPage("profile");
+        if (isMobile()) setSidebarState(true, false);
+    };
+    avatar.addEventListener("click", open);
+    avatar.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+        }
+    });
+});
+
+// show the saved photo in the shell as soon as the dashboard loads
+supabase.auth.getSession()
+    .then(({ data }) => data.session ? fetchProfile(data.session.access_token) : null)
+    .then(profile => { if (profile) applyProfileIdentity(profile); })
+    .catch(error => console.error("Profile avatar error:", error));
+
+
+    
 initializeDashboard();

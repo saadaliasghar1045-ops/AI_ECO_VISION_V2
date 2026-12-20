@@ -1,0 +1,98 @@
+<section class="page-view pf-view" data-view="profile">
+    <section class="content-section pf-hero">
+        <div class="pf-avatar-wrap">
+            <div class="pf-avatar" data-pf="avatar">U</div>
+            <button type="button" class="pf-avatar-btn" data-pf="avatar-btn"
+                aria-label="Change profile photo" title="Change profile photo">
+                <img src="../assets/icons/camera.svg" alt="">
+            </button>
+            <input type="file" data-pf="avatar-input" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="pf-identity">
+            <h2 data-pf="name"></h2>
+            <p class="pf-handle" data-pf="handle"></p>
+            <p class="pf-bio" data-pf="bio-preview"></p>
+            <div class="pf-chips">
+                <span class="pf-chip"><img src="../assets/icons/mail.svg" alt=""><span data-pf="email"></span></span>
+                <span class="pf-chip"><img src="../assets/icons/calendar.svg" alt=""><span data-pf="joined"></span></span>
+            </div>
+            <p class="pf-photo-note" data-pf="photo-note" hidden>
+                <span>New photo selected. Save your changes to apply it.</span>
+                <button type="button" class="pf-link-btn" data-pf="photo-undo">Undo</button>
+            </p>
+        </div>
+    </section>
+
+    <div class="pf-stats">
+        <article class="pf-stat">
+            <div class="pf-stat-head"><span>Reports analyzed</span>
+                <span class="pf-stat-icon is-green"><img src="../assets/icons/reports.svg" alt=""></span></div>
+            <strong data-pf="stat-reports">—</strong>
+        </article>
+        <article class="pf-stat">
+            <div class="pf-stat-head"><span>Bucket items</span>
+                <span class="pf-stat-icon is-blue"><img src="../assets/icons/bucket.svg" alt=""></span></div>
+            <strong data-pf="stat-bucket">—</strong>
+        </article>
+        <article class="pf-stat">
+            <div class="pf-stat-head"><span>Last updated</span>
+                <span class="pf-stat-icon"><img src="../assets/icons/calendar.svg" alt=""></span></div>
+            <strong class="is-text" data-pf="stat-updated">—</strong>
+        </article>
+    </div>
+
+    <section class="content-section">
+        <div class="section-heading"><h2>Personal information</h2></div>
+        <form class="pf-form" data-pf="form" novalidate>
+            <div class="pf-field" data-field="full_name">
+                <div class="pf-label-row">
+                    <label for="pf-full-name">Full name</label>
+                    <span class="pf-count" data-count="full_name"></span>
+                </div>
+                <input id="pf-full-name" name="full_name" type="text" maxlength="100"
+                    autocomplete="name" placeholder="Your full name">
+                <p class="pf-error" data-error="full_name" hidden></p>
+            </div>
+
+            <div class="pf-field" data-field="username">
+                <div class="pf-label-row">
+                    <label for="pf-username">Username</label>
+                    <span class="pf-count" data-count="username"></span>
+                </div>
+                <input id="pf-username" name="username" type="text" maxlength="30"
+                    autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Choose a username">
+                <p class="pf-error" data-error="username" hidden></p>
+            </div>
+
+            <div class="pf-field is-wide" data-field="bio">
+                <div class="pf-label-row">
+                    <label for="pf-bio">Bio</label>
+                    <span class="pf-count" data-count="bio"></span>
+                </div>
+                <textarea id="pf-bio" name="bio" rows="3" placeholder="Write a short introduction about yourself"></textarea>
+                <p class="pf-error" data-error="bio" hidden></p>
+            </div>
+
+            <div class="pf-field is-wide" data-field="diy_preferences">
+                <div class="pf-label-row">
+                    <label for="pf-diy">DIY preferences</label>
+                    <span class="pf-count" data-count="diy_preferences"></span>
+                </div>
+                <textarea id="pf-diy" name="diy_preferences" rows="4"
+                    placeholder="Projects you enjoy, tools you own, materials you like to reuse"></textarea>
+                <p class="pf-hint">Describe the kind of DIY and reuse projects you are interested in.</p>
+                <p class="pf-error" data-error="diy_preferences" hidden></p>
+            </div>
+
+            <div class="pf-actions">
+                <p class="pf-status" data-pf="status" role="status" aria-live="polite" hidden></p>
+                <button type="button" class="pf-btn pf-btn-ghost" data-pf="reset" disabled>
+                    <img src="../assets/icons/undo.svg" alt="">Reset
+                </button>
+                <button type="submit" class="pf-btn pf-btn-primary" data-pf="save" disabled>
+                    <img src="../assets/icons/save.svg" alt=""><span data-pf="save-label">Save changes</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</section>

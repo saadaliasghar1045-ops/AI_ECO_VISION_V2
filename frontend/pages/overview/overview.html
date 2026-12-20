@@ -1,62 +1,118 @@
-<section class="page-view" data-view="overview">
-    <div class="stats-grid overview-stats">
-        <article class="stat-card">
-            <div class="stat-card-heading"><span>Total analyses</span><span class="stat-icon green-icon"><img src="../assets/icons/scan.svg" alt=""></span></div>
-            <h2 id="total-analyses">0</h2>
-        </article>
-        <article class="stat-card">
-            <div class="stat-card-heading"><span>Materials identified</span><span class="stat-icon mint-icon"><img src="../assets/icons/leaf.svg" alt=""></span></div>
-            <h2 id="materials-count">0</h2>
-        </article>
-        <article class="stat-card">
-            <div class="stat-card-heading"><span>Recent activity</span><span class="stat-icon blue-icon"><img src="../assets/icons/activity.svg" alt=""></span></div>
-            <h2 class="activity-value" id="recent-activity">None</h2>
-        </article>
-        <article class="stat-card">
-            <div class="stat-card-heading">
-                <span>Recycling rate</span>
-                <span class="stat-icon sky-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M7 19H4v-3"/><path d="M4 16a8 8 0 0 0 14 2"/>
-                        <path d="M17 5h3v3"/><path d="M20 8a8 8 0 0 0-14-2"/>
-                    </svg>
-                </span>
-            </div>
-            <h2 id="recycling-rate">0%</h2>
-        </article>
-    </div>
-
-    <div class="charts-grid">
-        <section class="content-section chart-section">
-            <div class="section-heading"><div><h2>Analysis history</h2></div><span class="chart-note">Last 7 days</span></div>
-            <div id="activity-chart" class="activity-chart" aria-live="polite">
-                <p class="chart-empty">Your recent activity will appear here.</p>
-            </div>
-        </section>
-        <section class="content-section chart-section">
-            <div class="section-heading"><div><h2>Recycling split</h2></div><span class="chart-note">Detected objects</span></div>
-            <div id="recyclability-chart" class="donut-chart" aria-live="polite">
-                <p class="chart-empty">Recycling data will appear after your first analysis.</p>
-            </div>
-        </section>
-    </div>
-
-    <div class="charts-grid is-single">
-        <section class="content-section chart-section">
-            <div class="section-heading"><div><h2>Identified materials</h2></div><span class="chart-note">All saved reports</span></div>
-            <div id="materials-chart" class="bar-chart" aria-live="polite">
-                <p class="chart-empty">Material statistics will appear after your first analysis.</p>
-            </div>
-        </section>
-    </div>
-
-    <section class="content-section overview-latest">
-        <div class="section-heading">
-            <div><h2>Recent reports</h2></div>
-            <a class="text-link" href="#reports" data-page-link="reports">View all reports</a>
+<section class="page-view environmental-dashboard" data-view="overview">
+    <header class="environmental-page-header">
+        <div>
+            <p class="eyebrow">ECOVISION / ENVIRONMENTAL INTELLIGENCE</p>
+            <h2>Environmental monitoring</h2>
+            <p class="header-description">Evidence-based analysis of material streams, recovery potential and environmental risks.</p>
         </div>
-        <div id="overview-reports" class="reports-container compact-reports">
-            <p class="empty-state">Loading your reports...</p>
+        <div class="period-control" role="group" aria-label="Reporting period">
+            <button type="button" class="period-btn is-active" data-period="30">30 days</button>
+            <button type="button" class="period-btn" data-period="90">90 days</button>
+            <button type="button" class="period-btn" data-period="all">All records</button>
+        </div>
+    </header>
+
+    <section class="environmental-kpis" aria-label="Environmental monitoring indicators">
+        <article class="environment-kpi">
+            <div class="kpi-topline"><span>Objects assessed</span><span class="kpi-index">01</span></div>
+            <div class="kpi-value" id="env-objects-assessed">0</div>
+            <p class="kpi-context" id="env-objects-context">Across analysed reports</p>
+        </article>
+        <article class="environment-kpi">
+            <div class="kpi-topline"><span>Recyclable share</span><span class="kpi-index">02</span></div>
+            <div class="kpi-value" id="env-recovery-rate">—</div>
+            <p class="kpi-context" id="env-recovery-context">Share classified as recyclable</p>
+        </article>
+        <article class="environment-kpi kpi-risk">
+            <div class="kpi-topline"><span>Hazard flags</span><span class="kpi-index">03</span></div>
+            <div class="kpi-value" id="env-hazard-count">0</div>
+            <p class="kpi-context" id="env-hazard-context">Objects requiring closer review</p>
+        </article>
+        <article class="environment-kpi">
+            <div class="kpi-topline"><span>Substances logged</span><span class="kpi-index">04</span></div>
+            <div class="kpi-value" id="env-substance-count">0</div>
+            <p class="kpi-context" id="env-substance-context">Distinct identified substances</p>
+        </article>
+    </section>
+
+    <section class="environment-block">
+        <div class="environment-section-heading">
+            <div>
+                <p class="eyebrow">01 / RESOURCE STREAMS</p>
+                <h3>Material and recovery profile</h3>
+            </div>
+            <p class="section-unit">Counts are based on detected objects</p>
+        </div>
+        <div class="environment-grid environment-grid-two">
+            <article class="environment-panel">
+                <div class="panel-heading">
+                    <div><h4>Material stream distribution</h4><p>Most frequently identified materials</p></div>
+                    <span class="panel-unit">Objects</span>
+                </div>
+                <div id="env-material-chart" class="environment-bar-chart" aria-live="polite"></div>
+            </article>
+            <article class="environment-panel">
+                <div class="panel-heading">
+                    <div><h4>Recovery classification</h4><p>AI recyclability assessment</p></div>
+                    <span class="panel-unit">Share</span>
+                </div>
+                <div id="env-recovery-chart" class="recovery-chart" aria-live="polite"></div>
+            </article>
         </div>
     </section>
+
+    <section class="environment-block">
+        <div class="environment-section-heading">
+            <div>
+                <p class="eyebrow">02 / ENVIRONMENTAL RISK</p>
+                <h3>Risk monitoring</h3>
+            </div>
+            <p class="section-unit">AI-flagged assessments; not laboratory verification</p>
+        </div>
+        <div class="environment-grid environment-grid-two">
+            <article class="environment-panel">
+                <div class="panel-heading">
+                    <div><h4>Hazard level distribution</h4><p>Severity stated in saved assessments</p></div>
+                    <span class="panel-unit">Flagged objects</span>
+                </div>
+                <div id="env-severity-chart" class="severity-chart" aria-live="polite"></div>
+            </article>
+            <article class="environment-panel">
+                <div class="panel-heading">
+                    <div><h4>Hazard trend</h4><p>Daily count of potentially hazardous objects</p></div>
+                    <span class="panel-unit">Last 30 days</span>
+                </div>
+                <div id="env-hazard-trend" class="hazard-trend" aria-live="polite"></div>
+            </article>
+        </div>
+        <article class="environment-panel risk-register-panel">
+            <div class="panel-heading">
+                <div><h4>Priority review register</h4><p>Flagged objects and the assessment notes attached to them</p></div>
+                <span class="panel-unit" id="env-risk-register-count">0 records</span>
+            </div>
+            <div id="env-risk-register" class="risk-register" aria-live="polite"></div>
+        </article>
+    </section>
+
+    <section class="environment-block">
+        <div class="environment-section-heading">
+            <div>
+                <p class="eyebrow">03 / CHEMICAL INVENTORY</p>
+                <h3>Identified substances and concerns</h3>
+            </div>
+            <p class="section-unit">AI-extracted composition and environmental notes</p>
+        </div>
+        <article class="environment-panel">
+            <div class="panel-heading">
+                <div><h4>Substance register</h4><p>Substances reported in object-level environmental profiles or composition assessments</p></div>
+                <span class="panel-unit">Distinct substances</span>
+            </div>
+            <div id="env-substance-register" class="substance-register" aria-live="polite"></div>
+        </article>
+    </section>
+
+    <aside class="methodology-note">
+        <span class="methodology-mark">i</span>
+        <p><strong>Interpretation boundary.</strong> Indicators describe saved AI image assessments. They do not represent measured waste mass, verified disposal, emissions, toxicity concentrations or confirmed environmental improvements. Use flagged items to prioritise inspection and safe handling.</p>
+    </aside>
 </section>

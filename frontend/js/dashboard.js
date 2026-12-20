@@ -28,7 +28,7 @@ const isMobile = () => window.innerWidth <= 650;
 
 if (appLayout && sidebar && sidebarToggle) {
     const savedState = localStorage.getItem("ecovision-sidebar-collapsed");
-    setSidebarState(isMobile() ? true : savedState !== "false", !isMobile());
+    setSidebarState(isMobile() ? true : savedState === "true", !isMobile());
     // on phones the open sidebar is an overlay, so close it when the page is tapped
     document.addEventListener("click", event => {
         if (isMobile() && !appLayout.classList.contains("sidebar-collapsed") && !sidebar.contains(event.target)) {
@@ -42,6 +42,12 @@ if (appLayout && sidebar && sidebarToggle) {
     sidebarToggle.addEventListener("click", event => {
         event.stopPropagation();
         setSidebarState(!appLayout.classList.contains("sidebar-collapsed"), !isMobile());
+    });
+
+    window.addEventListener("resize", () => {
+        const collapsed = isMobile()
+            || localStorage.getItem("ecovision-sidebar-collapsed") === "true";
+        setSidebarState(collapsed, false);
     });
 }
 
@@ -77,6 +83,7 @@ navLinks.forEach(link => link.addEventListener("click", event => {
 document.querySelectorAll("[data-page-link]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
     showPage(link.dataset.pageLink);
+    if (isMobile()) setSidebarState(true, false);
 }));
 window.addEventListener("hashchange", () => showPage(location.hash.slice(1), false));
 showPage(location.hash.slice(1) || "overview", false);
@@ -149,6 +156,7 @@ async function loadReports(accessToken) {
         console.error("Reports loading error:", error);
         const message = "Unable to load reports. Make sure your backend is running.";
         [reportsContainer, overviewReports].forEach(container => {
+            if (!container) return;
             container.replaceChildren();
             const p = document.createElement("p");
             p.className = "empty-state";
@@ -194,6 +202,7 @@ function createReportCard(report) {
 }
 
 function renderReports(reports) {
+    if (!reportsContainer || !overviewReports) return;
     reportsContainer.replaceChildren();
     overviewReports.replaceChildren();
     const safeReports = Array.isArray(reports) ? reports : [];
@@ -379,7 +388,7 @@ function renderActivityChart(reports) {
     });
 }
 
-imageInput.addEventListener("change", () => {
+imageInput?.addEventListener("change", () => {
     const file = imageInput.files[0];
     const previewContainer = document.getElementById("image-preview-container");
     const preview = document.getElementById("image-preview");
@@ -429,17 +438,17 @@ imageInput.addEventListener("change", () => {
     uploadContent.classList.add("has-image");
 });
 
-["dragenter", "dragover"].forEach(type => uploadContent.addEventListener(type, event => {
+["dragenter", "dragover"].forEach(type => uploadContent?.addEventListener(type, event => {
     event.preventDefault();
     uploadContent.classList.add("is-dragging");
 }));
 
-["dragleave", "drop"].forEach(type => uploadContent.addEventListener(type, event => {
+["dragleave", "drop"].forEach(type => uploadContent?.addEventListener(type, event => {
     event.preventDefault();
     uploadContent.classList.remove("is-dragging");
 }));
 
-uploadContent.addEventListener("drop", event => {
+uploadContent?.addEventListener("drop", event => {
     const [file] = event.dataTransfer.files;
     if (!file) return;
     const transfer = new DataTransfer();
@@ -496,163 +505,218 @@ function renderAnalysisResults(report) {
     const materialTypes = document.getElementById("material-types");
     const disposalGuidance = document.getElementById("disposal-guidance");
     const analysisProvider = document.getElementById("analysis-provider");
+    const diyContainer = document.getElementById("diy-suggestion");
+
+    if (!resultsContainer || !detectedObjects || !materialTypes || !disposalGuidance || !analysisProvider) {
+        console.error("Analysis results markup is missing required elements.");
+        return;
+    }
 
     detectedObjects.replaceChildren();
     materialTypes.replaceChildren();
 
-    // DETECTED OBJECT CARDS
-    if (
-        Array.isArray(report.detected_objects) &&
-        report.detected_objects.length
-    ) {
-        report.detected_objects.forEach((object, index) => {
-            const card = document.createElement("article");
-            card.className = "detected-object-card";
+    const objects = Array.isArray(report.detected_objects) ? report.detected_objects : [];
 
-            // Card heading
-            const cardHeader = document.createElement("div");
-            cardHeader.className = "object-card-header";
-
-            const number = document.createElement("span");
-            number.className = "object-number";
-            number.textContent = String(index + 1).padStart(2, "0");
-
-            const heading = document.createElement("h4");
-            heading.textContent = object.object_name || "Unknown object";
-
-            cardHeader.append(number, heading);
-
-            // Four information panels
-            const details = document.createElement("div");
-            details.className = "object-details-grid";
-
-            // 1. Object name
-            const namePanel = document.createElement("div");
-            namePanel.className = "object-detail name-detail";
-
-            const nameLabel = document.createElement("span");
-            nameLabel.className = "detail-label";
-            nameLabel.textContent = "01 / OBJECT";
-
-            const nameValue = document.createElement("strong");
-            nameValue.textContent = object.object_name || "Unknown";
-
-            namePanel.append(nameLabel, nameValue);
-
-            // 2. Material
-            const materialPanel = document.createElement("div");
-            materialPanel.className = "object-detail material-detail";
-
-            const materialLabel = document.createElement("span");
-            materialLabel.className = "detail-label";
-            materialLabel.textContent = "02 / MATERIAL";
-
-            const materialValue = document.createElement("strong");
-            materialValue.textContent = object.material || "Unknown";
-
-            materialPanel.append(materialLabel, materialValue);
-
-            // 3. Recyclability
-            const recyclingPanel = document.createElement("div");
-            recyclingPanel.className = "object-detail recycling-detail";
-
-            const recyclingLabel = document.createElement("span");
-            recyclingLabel.className = "detail-label";
-            recyclingLabel.textContent = "03 / RECYCLABILITY";
-
-            const recyclingValue = document.createElement("span");
-            recyclingValue.className = "recycling-status";
-
-            if (object.recyclable === true) {
-                recyclingValue.textContent = "Recyclable";
-                recyclingValue.classList.add("is-recyclable");
-            } else if (object.recyclable === false) {
-                recyclingValue.textContent = "Not recyclable";
-                recyclingValue.classList.add("not-recyclable");
-            } else {
-                recyclingValue.textContent = "Unknown";
-                recyclingValue.classList.add("recycling-unknown");
-            }
-
-            recyclingPanel.append(recyclingLabel, recyclingValue);
-
-            // 4. Description
-            const descriptionPanel = document.createElement("div");
-            descriptionPanel.className = "object-detail description-detail";
-
-            const descriptionLabel = document.createElement("span");
-            descriptionLabel.className = "detail-label";
-            descriptionLabel.textContent = "04 / DESCRIPTION";
-
-            const descriptionValue = document.createElement("p");
-            descriptionValue.textContent =
-                object.notes || "No additional description available.";
-
-            descriptionPanel.append(descriptionLabel, descriptionValue);
-
-            details.append(
-                namePanel,
-                materialPanel,
-                recyclingPanel,
-                descriptionPanel
-            );
-
-            card.append(cardHeader, details);
-            detectedObjects.appendChild(card);
-        });
-
-    } else {
+    if (!objects.length) {
         const empty = document.createElement("p");
         empty.className = "result-empty";
         empty.textContent = "No objects were detected in this image.";
-
         detectedObjects.appendChild(empty);
     }
 
-    // IDENTIFIED MATERIALS
-    if (
-        Array.isArray(report.material_types) &&
-        report.material_types.length
-    ) {
-        report.material_types.forEach(material => {
+    objects.forEach((object, index) => {
+        const card = document.createElement("article");
+        card.className = "detected-object-card";
+
+        const header = document.createElement("div");
+        header.className = "object-card-header";
+        const number = document.createElement("span");
+        number.className = "object-number";
+        number.textContent = String(index + 1).padStart(2, "0");
+        const heading = document.createElement("h4");
+        heading.textContent = object.object_name || "Unknown object";
+        header.append(number, heading);
+
+        const details = document.createElement("div");
+        details.className = "object-details-grid";
+
+        const fields = [
+            ["01 / OBJECT", object.object_name || "Unknown"],
+            ["02 / MATERIAL", object.material || "Unknown"],
+            ["03 / RECYCLABILITY", object.recyclable === true ? "Recyclable" : object.recyclable === false ? "Not recyclable" : "Unknown"],
+            ["04 / NOTES", object.notes || "No additional notes."]
+        ];
+
+        fields.forEach(([labelText, valueText], fieldIndex) => {
+            const panel = document.createElement("div");
+            panel.className = `object-detail ${["name-detail", "material-detail", "recycling-detail", "description-detail"][fieldIndex]}`;
+            const label = document.createElement("span");
+            label.className = "detail-label";
+            label.textContent = labelText;
+            const value = fieldIndex === 3 ? document.createElement("p") : document.createElement("strong");
+            value.textContent = valueText;
+            panel.append(label, value);
+            details.appendChild(panel);
+        });
+
+        card.append(header, details);
+
+        if (object.hazard_assessment) {
+            const section = document.createElement("section");
+            section.className = "environment-section";
+            const title = document.createElement("h5");
+            title.textContent = "Hazard assessment";
+            const description = document.createElement("p");
+            description.textContent = object.hazard_assessment.assessment || object.hazard_assessment.description || "No hazard description available.";
+            section.append(title, description);
+            card.appendChild(section);
+        }
+
+        if (object.chemical_composition) {
+            const composition = object.chemical_composition;
+            const section = document.createElement("section");
+            section.className = "environment-section";
+            const title = document.createElement("h5");
+            title.textContent = "Chemical composition";
+            section.appendChild(title);
+
+            if (Array.isArray(composition.components)) {
+                composition.components.forEach(component => {
+                    const item = document.createElement("p");
+                    item.textContent = [component.name || "Unknown substance", component.formula ? `(${component.formula})` : "", component.description || ""].filter(Boolean).join(" — ");
+                    section.appendChild(item);
+                });
+            }
+            if (composition.assessment_basis) {
+                const basis = document.createElement("p");
+                basis.textContent = `Assessment basis: ${composition.assessment_basis}`;
+                section.appendChild(basis);
+            }
+            card.appendChild(section);
+        }
+
+        if (object.environmental_profile) {
+            const profile = object.environmental_profile;
+            const section = document.createElement("section");
+            section.className = "environment-section";
+            const title = document.createElement("h5");
+            title.textContent = "Environmental profile";
+            section.appendChild(title);
+
+            if (Array.isArray(profile.identified_substances)) {
+                profile.identified_substances.forEach(substance => {
+                    const item = document.createElement("div");
+                    item.className = "environment-substance";
+                    const name = document.createElement("strong");
+                    name.textContent = [substance.name || "Unknown substance", substance.formula ? `(${substance.formula})` : ""].filter(Boolean).join(" ");
+                    const category = document.createElement("p");
+                    category.textContent = substance.category || "Category not specified";
+                    const effects = document.createElement("p");
+                    effects.textContent = substance.environmental_effects || "No effects specified.";
+                    item.append(name, category, effects);
+
+                    if (substance.release_conditions) {
+                        const conditions = document.createElement("p");
+                        conditions.textContent = `Release conditions: ${substance.release_conditions}`;
+                        item.appendChild(conditions);
+                    }
+                    section.appendChild(item);
+                });
+            }
+
+            if (profile.overall_environmental_concerns) {
+                const concerns = document.createElement("p");
+                concerns.textContent = profile.overall_environmental_concerns;
+                section.appendChild(concerns);
+            }
+            if (profile.assessment_notes) {
+                const notes = document.createElement("p");
+                notes.textContent = profile.assessment_notes;
+                section.appendChild(notes);
+            }
+            card.appendChild(section);
+        }
+
+        detectedObjects.appendChild(card);
+    });
+
+    const materials = Array.isArray(report.material_types) ? report.material_types : [];
+    if (materials.length) {
+        materials.forEach(material => {
             const tag = document.createElement("span");
             tag.className = "material-tag";
             tag.textContent = material;
-
             materialTypes.appendChild(tag);
         });
     } else {
         const empty = document.createElement("p");
         empty.className = "result-empty";
         empty.textContent = "No materials identified.";
-
         materialTypes.appendChild(empty);
     }
 
-    // DISPOSAL GUIDANCE
-    disposalGuidance.textContent =
-        report.disposal_guidance ||
-        "No disposal guidance is currently available.";
+    disposalGuidance.replaceChildren();
+    const guidance = Array.isArray(report.disposal_guidance)
+        ? report.disposal_guidance
+        : report.disposal_guidance ? [report.disposal_guidance] : [];
+    if (guidance.length) {
+        guidance.forEach(text => {
+            const item = document.createElement("p");
+            item.textContent = text;
+            disposalGuidance.appendChild(item);
+        });
+    } else {
+        const empty = document.createElement("p");
+        empty.textContent = "No disposal guidance is currently available.";
+        disposalGuidance.appendChild(empty);
+    }
 
-    // PROVIDER
-    analysisProvider.textContent =
-        report.provider_used
-            ? `${report.provider_used.toUpperCase()} AI`
-            : "AI ANALYSIS";
+    analysisProvider.textContent = report.provider_used || "AI analysis";
 
-    // SHOW RESULTS
+    if (diyContainer) {
+        diyContainer.replaceChildren();
+        if (report.diy_suggestion) {
+            const diy = report.diy_suggestion;
+            const title = document.createElement("h4");
+            title.textContent = diy.title || "DIY suggestion";
+            const description = document.createElement("p");
+            description.textContent = diy.description || "";
+            diyContainer.append(title, description);
+
+            if (diy.difficulty) {
+                const difficulty = document.createElement("span");
+                difficulty.className = "difficulty-tag";
+                difficulty.textContent = diy.difficulty;
+                diyContainer.appendChild(difficulty);
+            }
+
+            [["Materials needed", diy.materials_needed], ["Tools needed", diy.tools_needed], ["Steps", diy.steps]].forEach(([headingText, values]) => {
+                if (!Array.isArray(values) || !values.length) return;
+                const section = document.createElement("div");
+                const subheading = document.createElement("h5");
+                subheading.textContent = headingText;
+                const list = document.createElement("ul");
+                values.forEach(value => {
+                    const item = document.createElement("li");
+                    item.textContent = value;
+                    list.appendChild(item);
+                });
+                section.append(subheading, list);
+                diyContainer.appendChild(section);
+            });
+            diyContainer.hidden = false;
+        } else {
+            diyContainer.hidden = true;
+        }
+    }
+
     resultsContainer.hidden = false;
-
-    resultsContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+    resultsContainer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+analyzeButton?.addEventListener("click", analyzeWaste);
 
-analyzeButton.addEventListener("click", analyzeWaste);
-
-logoutButton.addEventListener("click", async () => {
+logoutButton?.addEventListener("click", async () => {
     logoutButton.disabled = true;
     const { error } = await supabase.auth.signOut();
     if (error) {

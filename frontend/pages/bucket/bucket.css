@@ -1,0 +1,342 @@
+.bucket-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.bucket-stat {
+    min-width: 0;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+}
+
+.bucket-stat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    font-weight: var(--weight-medium);
+}
+
+.bucket-stat-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+}
+
+.bucket-stat-icon img {
+    width: 16px;
+    height: 16px;
+}
+
+.bucket-stat-icon.is-green { background: var(--surface-green); }
+.bucket-stat-icon.is-blue { background: var(--surface-blue); }
+.bucket-stat-icon.is-mint { background: var(--surface-purple); }
+
+.bucket-stat h2 {
+    color: var(--text);
+    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.7px;
+    overflow-wrap: anywhere;
+}
+
+.bucket-chart-card .donut-center strong {
+    font-size: var(--font-md);
+}
+
+.bucket-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.bucket-chart-card {
+    min-width: 0;
+    margin: 0;
+}
+
+.bucket-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.bucket-btn,
+.bucket-btn-ghost,
+.bucket-btn-danger {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+.bucket-btn {
+    color: #ffffff;
+    background: #23865a;
+    border: 1px solid #23865a;
+}
+
+.bucket-btn:hover:not(:disabled) {
+    background: #176b45;
+    border-color: #176b45;
+}
+
+.bucket-btn-ghost {
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.bucket-btn-ghost:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.bucket-btn-danger {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+}
+
+.bucket-btn-danger:hover:not(:disabled) {
+    background: var(--danger-bg-hover);
+}
+
+.bucket-btn:disabled,
+.bucket-btn-ghost:disabled,
+.bucket-btn-danger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.bucket-add-panel {
+    margin-bottom: 16px;
+    padding: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.bucket-add-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.bucket-add-intro p {
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    line-height: 1.5;
+}
+
+.bucket-search {
+    width: min(260px, 100%);
+    min-height: 38px;
+    padding: 0 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font: inherit;
+    font-size: var(--font-sm);
+}
+
+.bucket-search:focus {
+    outline: 2px solid var(--focus-ring);
+    border-color: var(--blue);
+}
+
+.bucket-catalog,
+.bucket-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bucket-panel {
+    padding: 4px;
+}
+
+.bucket-item,
+.bucket-catalog-card {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.bucket-thumb {
+    width: 92px;
+    height: 92px;
+    overflow: hidden;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.bucket-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bucket-thumb.is-empty {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: var(--font-xs);
+    text-align: center;
+    padding: 8px;
+}
+
+.bucket-item-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bucket-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.bucket-item-top h3 {
+    color: var(--text);
+    font-size: var(--font-md);
+    font-weight: var(--weight-semibold);
+}
+
+.bucket-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bucket-chip {
+    padding: 4px 9px;
+    color: var(--text-secondary);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+}
+
+.bucket-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bucket-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.bucket-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bucket-field span {
+    color: var(--muted);
+    font-size: var(--font-xs);
+    font-weight: var(--weight-medium);
+}
+
+.bucket-field input,
+.bucket-field select {
+    min-height: 36px;
+    padding: 0 10px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: var(--font-sm);
+}
+
+.bucket-field input:focus,
+.bucket-field select:focus {
+    outline: 2px solid var(--focus-ring);
+    border-color: var(--blue);
+}
+
+.bucket-item-total {
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+}
+
+.bucket-item-total strong {
+    color: var(--text);
+}
+
+@media (max-width: 950px) {
+    .bucket-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .bucket-add-intro {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bucket-search {
+        width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .bucket-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .bucket-item,
+    .bucket-catalog-card {
+        grid-template-columns: 72px minmax(0, 1fr);
+    }
+
+    .bucket-thumb {
+        width: 72px;
+        height: 72px;
+    }
+
+    .bucket-form {
+        grid-template-columns: 1fr;
+    }
+
+    .bucket-heading-actions {
+        width: 100%;
+    }
+}

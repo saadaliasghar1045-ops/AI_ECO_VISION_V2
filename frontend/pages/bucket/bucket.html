@@ -1,0 +1,72 @@
+<section class="page-view" data-view="bucket">
+    <div class="bucket-stats">
+        <article class="bucket-stat">
+            <div class="bucket-stat-heading">
+                <span>Items</span>
+                <span class="bucket-stat-icon is-green"><img src="../assets/icons/bucket.svg" alt=""></span>
+            </div>
+            <h2 id="bucket-item-count">0</h2>
+        </article>
+        <article class="bucket-stat">
+            <div class="bucket-stat-heading">
+                <span>Total price</span>
+                <span class="bucket-stat-icon is-blue"><img src="../assets/icons/reports.svg" alt=""></span>
+            </div>
+            <h2 id="bucket-total-price">Rs 0</h2>
+        </article>
+        <article class="bucket-stat">
+            <div class="bucket-stat-heading">
+                <span>Unique materials</span>
+                <span class="bucket-stat-icon is-mint"><img src="../assets/icons/leaf.svg" alt=""></span>
+            </div>
+            <h2 id="bucket-material-count">0</h2>
+        </article>
+    </div>
+
+    <div class="bucket-charts">
+        <section class="content-section bucket-chart-card">
+            <div class="section-heading">
+                <div><h2>Materials in bucket</h2></div>
+                <span class="chart-note">Item count</span>
+            </div>
+            <div id="bucket-materials-chart" class="bar-chart" aria-live="polite">
+                <p class="chart-empty">Add items to see material mix.</p>
+            </div>
+        </section>
+        <section class="content-section bucket-chart-card">
+            <div class="section-heading">
+                <div><h2>Value share</h2></div>
+                <span class="chart-note">Priced items</span>
+            </div>
+            <div id="bucket-value-chart" class="donut-chart" aria-live="polite">
+                <p class="chart-empty">Add priced items to see value share.</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="content-section bucket-section">
+        <div class="section-heading">
+            <div><h2>Kabaria bucket</h2></div>
+            <div class="bucket-heading-actions">
+                <span class="section-meta" id="bucket-status"></span>
+                <button type="button" class="bucket-btn" id="bucket-toggle-add">Add item</button>
+            </div>
+        </div>
+
+        <div id="bucket-add-panel" class="bucket-add-panel" hidden>
+            <div class="bucket-add-intro">
+                <p>Choose a detected object from a report. Only that item is stored in the bucket, not the full analysis.</p>
+                <input type="search" id="bucket-add-search" class="bucket-search" placeholder="Search object or material" autocomplete="off">
+            </div>
+            <div id="bucket-catalog" class="bucket-catalog">
+                <p class="empty-state">Loading available items...</p>
+            </div>
+        </div>
+
+        <div class="bucket-panel">
+            <div id="bucket-items" class="bucket-items">
+                <p class="empty-state">Loading your bucket...</p>
+            </div>
+        </div>
+    </section>
+</section>

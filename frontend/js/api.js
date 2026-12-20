@@ -91,3 +91,15 @@ export async function analyzeImage(token, file) {
     reportsCache = null;
     return result;
 }
+
+
+export async function addBucketItem(token, item) {
+    return apiRequest("/bucket/", {
+        method: "POST",
+        token,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(item)
+    });
+}

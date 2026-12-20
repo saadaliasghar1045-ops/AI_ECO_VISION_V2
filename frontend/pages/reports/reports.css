@@ -1,9 +1,14 @@
+
 /* =========================================
    12. REPORTS
 ========================================= */
 
 .reports-section {
-    background: linear-gradient(135deg, var(--section-from), var(--section-via));
+    background: linear-gradient(
+        135deg,
+        var(--section-from),
+        var(--section-via)
+    );
 }
 
 .section-meta {
@@ -16,7 +21,162 @@
 
     font-size: var(--font-xs);
     font-weight: var(--weight-semibold);
+    white-space: nowrap;
 }
+
+/* =========================================
+   REPORTS TOOLBAR
+========================================= */
+
+.reports-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 13px;
+
+    margin-bottom: 16px;
+}
+
+.reports-search {
+    min-width: 220px;
+    max-width: 430px;
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 13px;
+    height: 44px;
+
+    background: var(--surface);
+    border: 1px solid var(--container-border);
+    border-radius: 11px;
+
+    transition: var(--transition);
+}
+
+.reports-search:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(18, 154, 114, 0.10);
+}
+
+.reports-search img {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    opacity: 0.55;
+}
+
+.reports-search input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+
+    font: inherit;
+    font-size: var(--font-sm);
+}
+
+.reports-search input::placeholder {
+    color: var(--muted);
+}
+
+.reports-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.clear-search-btn {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--text-secondary);
+    background: var(--panel-bg);
+    border: none;
+    border-radius: 50%;
+
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.clear-search-btn:hover {
+    color: var(--text);
+    background: var(--container-border);
+}
+
+.reports-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.reports-filters select {
+    height: 42px;
+    min-width: 125px;
+    max-width: 190px;
+
+    padding: 0 32px 0 12px;
+
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--container-border);
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-medium);
+
+    cursor: pointer;
+    outline: none;
+    transition: var(--transition);
+}
+
+.reports-filters select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(18, 154, 114, 0.09);
+}
+
+.reports-filters select option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+.reset-filters-btn {
+    height: 42px;
+    padding: 0 12px;
+
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--container-border);
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.reset-filters-btn:hover {
+    color: var(--green);
+    background: var(--surface);
+    border-color: var(--green);
+}
+
+/* =========================================
+   REPORTS PANEL
+========================================= */
 
 .reports-panel {
     padding: 17px;
@@ -33,6 +193,10 @@
     gap: 12px;
 }
 
+/* =========================================
+   REPORT CARD
+========================================= */
+
 .report-card {
     min-width: 0;
 
@@ -46,7 +210,6 @@
 
     background: var(--surface);
     border: 1px solid var(--container-border);
-    border-left: 4px solid var(--blue);
     border-radius: 14px;
 
     box-shadow: var(--shadow-sm);
@@ -54,9 +217,9 @@
 }
 
 .report-card:hover {
-    transform: translateX(4px);
+    transform: translateX(3px);
     box-shadow: var(--shadow-hover);
-    border-left-color: var(--green);
+    border-color: var(--border-accent);
 }
 
 .report-card h3 {
@@ -69,16 +232,20 @@
 
 .report-card p {
     grid-column: 1;
+
     color: var(--text-secondary);
     font-size: var(--font-sm);
     line-height: 1.6;
+
     overflow-wrap: anywhere;
 }
 
 .report-badges {
     grid-column: 2;
     grid-row: 1;
+
     justify-self: end;
+
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -93,3 +260,63 @@
     font-size: var(--font-xs);
 }
 
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+    .reports-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .reports-search {
+        max-width: none;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .reports-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .reports-filters select {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .reset-filters-btn {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .reports-panel {
+        padding: 10px;
+    }
+
+    .report-card {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    .report-card h3,
+    .report-card p,
+    .report-badges,
+    .report-date {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+    }
+
+    .report-badges {
+        justify-self: start;
+    }
+
+    .reports-heading {
+        gap: 10px;
+    }
+}

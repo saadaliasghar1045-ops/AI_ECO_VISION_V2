@@ -1,13 +1,68 @@
+
 <section class="page-view" data-view="reports">
     <section class="content-section reports-section">
+
         <div class="section-heading reports-heading">
-            <div><h2>Recent reports</h2></div>
+            <div>
+                <h2>Recent reports</h2>
+            </div>
+
             <span class="section-meta" id="reports-count">0 reports</span>
         </div>
+
+        <!-- Search and filters -->
+        <div class="reports-toolbar">
+
+            <div class="reports-search">
+                <img src="../assets/icons/search.svg" alt="">
+
+                <input
+                    type="search"
+                    id="reports-search"
+                    placeholder="Search reports, objects, materials..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="clear-reports-search"
+                    class="clear-search-btn"
+                    aria-label="Clear search"
+                    hidden
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="reports-filters">
+
+                <select id="reports-date-filter" aria-label="Filter by date">
+                    <option value="all">All time</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                </select>
+
+                <select id="reports-material-filter" aria-label="Filter by material">
+                    <option value="all">All materials</option>
+                </select>
+
+                <button
+                    type="button"
+                    id="reset-reports-filters"
+                    class="reset-filters-btn"
+                >
+                    Reset filters
+                </button>
+
+            </div>
+        </div>
+
         <div class="reports-panel">
             <div id="reports-container" class="reports-container">
                 <p class="empty-state">Loading your reports...</p>
             </div>
         </div>
+
     </section>
 </section>

@@ -12,28 +12,62 @@
         </div>
     </header>
 
-    <section class="environmental-kpis" aria-label="Environmental monitoring indicators">
-        <article class="environment-kpi">
-            <div class="kpi-topline"><span>Objects assessed</span><span class="kpi-index">01</span></div>
-            <div class="kpi-value" id="env-objects-assessed">0</div>
-            <p class="kpi-context" id="env-objects-context">Across analysed reports</p>
-        </article>
-        <article class="environment-kpi">
-            <div class="kpi-topline"><span>Recyclable share</span><span class="kpi-index">02</span></div>
-            <div class="kpi-value" id="env-recovery-rate">—</div>
-            <p class="kpi-context" id="env-recovery-context">Share classified as recyclable</p>
-        </article>
-        <article class="environment-kpi kpi-risk">
-            <div class="kpi-topline"><span>Hazard flags</span><span class="kpi-index">03</span></div>
-            <div class="kpi-value" id="env-hazard-count">0</div>
-            <p class="kpi-context" id="env-hazard-context">Objects requiring closer review</p>
-        </article>
-        <article class="environment-kpi">
-            <div class="kpi-topline"><span>Substances logged</span><span class="kpi-index">04</span></div>
-            <div class="kpi-value" id="env-substance-count">0</div>
-            <p class="kpi-context" id="env-substance-context">Distinct identified substances</p>
-        </article>
-    </section>
+    
+<section class="environmental-kpis" aria-label="Environmental monitoring indicators">
+
+    <article class="environment-kpi">
+        <div class="kpi-topline">
+            <span>Objects assessed</span>
+            <span class="kpi-icon" aria-hidden="true">
+                <img src="../assets/icons/activity.svg" alt="">
+            </span>
+        </div>
+        <div class="kpi-value" id="env-objects-assessed">0</div>
+        <p class="kpi-context" id="env-objects-context">
+            Across analysed reports
+        </p>
+    </article>
+
+    <article class="environment-kpi">
+        <div class="kpi-topline">
+            <span>Recyclable share</span>
+            <span class="kpi-icon" aria-hidden="true">
+                <img src="../assets/icons/leaf.svg" alt="">
+            </span>
+        </div>
+        <div class="kpi-value" id="env-recovery-rate">—</div>
+        <p class="kpi-context" id="env-recovery-context">
+            Share classified as recyclable
+        </p>
+    </article>
+
+    <article class="environment-kpi kpi-risk">
+        <div class="kpi-topline">
+            <span>Hazard flags</span>
+            <span class="kpi-icon" aria-hidden="true">
+                <img src="../assets/icons/eye-off.svg" alt="">
+            </span>
+        </div>
+        <div class="kpi-value" id="env-hazard-count">0</div>
+        <p class="kpi-context" id="env-hazard-context">
+            Objects requiring closer review
+        </p>
+    </article>
+
+    <article class="environment-kpi">
+        <div class="kpi-topline">
+            <span>Substances logged</span>
+            <span class="kpi-icon" aria-hidden="true">
+                <img src="../assets/icons/scan.svg" alt="">
+            </span>
+        </div>
+        <div class="kpi-value" id="env-substance-count">0</div>
+        <p class="kpi-context" id="env-substance-context">
+            Distinct identified substances
+        </p>
+    </article>
+
+</section>
 
     <section class="environment-block">
         <div class="environment-section-heading">
@@ -108,6 +142,23 @@
                 <span class="panel-unit">Distinct substances</span>
             </div>
             <div id="env-substance-register" class="substance-register" aria-live="polite"></div>
+        </article>
+    </section>
+
+    <section class="environment-block">
+        <div class="environment-section-heading">
+            <div>
+                <p class="eyebrow">04 / OPERATIONAL RESPONSE</p>
+                <h3>Handling and improvement actions</h3>
+            </div>
+            <p class="section-unit">Drawn from saved disposal guidance</p>
+        </div>
+        <article class="environment-panel">
+            <div class="panel-heading">
+                <div><h4>Guidance register</h4><p>Disposal and recovery recommendations returned by the analysis service</p></div>
+                <span class="panel-unit" id="env-guidance-count">0 actions</span>
+            </div>
+            <div id="env-guidance-register" class="guidance-register" aria-live="polite"></div>
         </article>
     </section>
 

@@ -1,6 +1,6 @@
+
 /* =========================================
    1. DESIGN SYSTEM
-   Change these variables to restyle the dashboard
 ========================================= */
 
 :root {
@@ -25,7 +25,7 @@
     --surface-soft: #f5f9fb;
     --surface-green: #e7f6f0;
     --surface-blue: #e9f3fb;
-    --surface-purple: #e5f5f6; /* kept for compatibility, now a soft aqua */
+    --surface-purple: #e5f5f6;
 
     /* Text */
     --text: #12303d;
@@ -116,7 +116,9 @@
     --transition: 0.25s ease;
 }
 
-/* Dark theme: only the variables change, the rules stay the same */
+/* =========================================
+   2. DARK THEME
+========================================= */
 
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -187,7 +189,7 @@
 }
 
 /* =========================================
-   2. RESET AND BASE
+   3. RESET AND BASE
 ========================================= */
 
 * {
@@ -247,7 +249,7 @@ img {
 }
 
 /* =========================================
-   3. MAIN LAYOUT
+   4. MAIN LAYOUT
 ========================================= */
 
 .app-layout {
@@ -281,7 +283,7 @@ img {
 }
 
 /* =========================================
-   4. SIDEBAR
+   5. SIDEBAR
 ========================================= */
 
 .sidebar {
@@ -509,7 +511,7 @@ img {
 }
 
 /* =========================================
-   5. SIDEBAR USER
+   6. SIDEBAR USER
 ========================================= */
 
 .sidebar-bottom {
@@ -615,7 +617,7 @@ img {
 }
 
 /* =========================================
-   6. TOPBAR
+   7. TOPBAR
 ========================================= */
 
 .topbar {
@@ -775,7 +777,13 @@ img {
     padding: 24px;
     margin-bottom: 24px;
 
-    background: linear-gradient(135deg, var(--section-from), var(--section-via) 60%, var(--section-to));
+    background: linear-gradient(
+        135deg,
+        var(--section-from),
+        var(--section-via) 60%,
+        var(--section-to)
+    );
+
     border: 1px solid var(--container-border);
     border-radius: 21px;
     box-shadow: var(--shadow-card);
@@ -806,6 +814,11 @@ img {
     color: var(--blue-dark);
     text-decoration: underline;
 }
+
+/* =========================================
+   9. EMPTY STATES
+========================================= */
+
 .empty-state {
     grid-column: 1 / -1;
     width: 100%;
@@ -821,88 +834,8 @@ img {
     text-align: center;
 }
 
-.reports-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.report-card {
-    min-width: 0;
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 20px;
-    row-gap: 4px;
-    align-items: center;
-
-    padding: 16px 20px;
-
-    background: var(--surface);
-    border: 1px solid var(--container-border);
-    border-left: 4px solid var(--blue);
-    border-radius: 14px;
-
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.report-card:hover {
-    transform: translateX(4px);
-    box-shadow: var(--shadow-hover);
-    border-left-color: var(--green);
-}
-
-.report-card h3 {
-    grid-column: 1;
-
-    color: var(--navy);
-    font-size: var(--font-md);
-    font-weight: var(--weight-bold);
-}
-
-.report-card p {
-    grid-column: 1;
-    color: var(--text-secondary);
-    font-size: var(--font-sm);
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.report-badges {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.report-date {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-
-    color: var(--muted);
-    font-size: var(--font-xs);
-}
-
-.recycling-status {
-    display: inline-flex;
-    padding: 5px 9px;
-
-    border-radius: 7px;
-    font-size: var(--font-xs);
-    font-weight: var(--weight-bold);
-}
-
-.is-recyclable {
-    color: var(--success);
-    background: var(--success-bg);
-}
-
 /* =========================================
-   13. FOOTER
+   10. FOOTER
 ========================================= */
 
 .dashboard-footer {
@@ -928,7 +861,7 @@ img {
 }
 
 /* =========================================
-   14. RESPONSIVE
+   11. RESPONSIVE
 ========================================= */
 
 @media (max-width: 1150px) {
@@ -949,18 +882,18 @@ img {
     }
 }
 
-
 @media (max-width: 650px) {
     :root {
         --sidebar-gap: 10px;
         --sidebar-radius: 20px;
     }
 
-    /* Sidebar becomes a navigation drawer. "sidebar-collapsed" means closed here */
+    /* Sidebar becomes a navigation drawer */
     .sidebar,
     .app-layout.sidebar-collapsed .sidebar {
         width: min(var(--sidebar-width), 86vw);
         padding: 20px 14px;
+
         transition:
             transform var(--transition),
             visibility var(--transition);
@@ -981,6 +914,7 @@ img {
         position: fixed;
         inset: 0;
         z-index: 90;
+
         background: rgba(6, 22, 34, 0.45);
         backdrop-filter: blur(2px);
     }
@@ -995,18 +929,6 @@ img {
 
     .menu-btn {
         display: grid;
-    }
-
-    .report-card {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .report-badges,
-    .report-date {
-        grid-column: 1;
-        grid-row: auto;
-        justify-self: start;
-        margin-top: 6px;
     }
 
     .topbar {
@@ -1046,18 +968,6 @@ img {
         grid-template-columns: 1fr;
     }
 
-
-    .reports-panel {
-        padding: 10px;
-    }
-
-    .dashboard-footer {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-
     .bar-row {
         grid-template-columns: 82px minmax(35px, 1fr) 22px;
         gap: 7px;
@@ -1067,9 +977,14 @@ img {
         display: none;
     }
 
+    .dashboard-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
 
 /* =========================================
-   15. ACCESSIBILITY
+   12. ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1083,8 +998,7 @@ img {
 }
 
 /* =========================================================
-   EcoVision workspace refresh
-   Compact navigation, quieter surfaces and balanced spacing.
+   13. ECOVISION WORKSPACE REFRESH
 ========================================================= */
 
 :root {
@@ -1121,7 +1035,6 @@ img {
     --sky: #78a9c5;
     --ice: #edf3f8;
 
-    --page: #ffffff;
     --sidebar-width: 252px;
     --sidebar-collapsed: 68px;
     --sidebar-gap: 0px;
@@ -1159,8 +1072,11 @@ img {
     --transition: 0.18s ease;
 }
 
+/* Workspace dark theme */
+
 :root[data-theme="dark"] {
     color-scheme: dark;
+
     --page: #212121;
     --surface: #292929;
     --surface-soft: #303030;
@@ -1211,13 +1127,17 @@ img {
     --chart-no: #df8189;
     --chart-unknown: #667078;
     --chart-track: #414141;
+
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.16);
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.16);
     --shadow-hover: 0 5px 18px rgba(0, 0, 0, 0.24);
     --shadow-sidebar: 1px 0 0 rgba(255, 255, 255, 0.06);
 }
 
-html, body {
+/* Global workspace appearance */
+
+html,
+body {
     background: var(--page);
 }
 
@@ -1246,17 +1166,24 @@ body {
     max-width: 1180px;
 }
 
+/* Sidebar */
+
 .sidebar,
 .app-layout.sidebar-collapsed .sidebar {
     inset: 0 auto 0 0;
     width: var(--sidebar-width);
     padding: 18px 12px 14px;
+
     background: var(--sidebar-bg);
     border: 0;
     border-right: 1px solid var(--border);
     border-radius: 0;
     box-shadow: none;
-    transition: width var(--transition), transform var(--transition), visibility var(--transition);
+
+    transition:
+        width var(--transition),
+        transform var(--transition),
+        visibility var(--transition);
 }
 
 .app-layout.sidebar-collapsed .sidebar {
@@ -1279,10 +1206,12 @@ body {
 .brand-icon {
     width: 30px;
     height: 30px;
+
     color: #ffffff;
     background: #23865a;
     border-radius: 9px;
     box-shadow: none;
+
     font-size: 19px;
 }
 
@@ -1322,6 +1251,7 @@ body {
 .nav-label {
     margin: 0 0 8px;
     padding: 0 10px;
+
     color: var(--muted);
     font-size: var(--font-xs);
     font-weight: var(--weight-semibold);
@@ -1333,9 +1263,11 @@ body {
     min-height: 40px;
     gap: 11px;
     padding: 0 11px;
+
     color: var(--text-secondary);
     font-size: var(--font-sm);
     font-weight: var(--weight-medium);
+
     border: 0;
     border-radius: 9px;
 }
@@ -1361,10 +1293,13 @@ body {
     opacity: 1;
 }
 
+/* Collapsed sidebar */
+
 .app-layout.sidebar-collapsed .sidebar-header {
     flex-direction: row;
     justify-content: center;
     gap: 0;
+
     min-height: 44px;
     margin-bottom: 30px;
     padding: 0;
@@ -1403,6 +1338,8 @@ body {
     padding: 8px 0;
 }
 
+/* Sidebar user */
+
 .sidebar-bottom {
     padding-top: 12px;
     border-color: var(--border);
@@ -1411,6 +1348,7 @@ body {
 .sidebar-user {
     gap: 9px;
     padding: 8px 6px;
+
     background: transparent;
     border: 0;
     border-radius: 10px;
@@ -1419,8 +1357,10 @@ body {
 .avatar {
     width: 32px;
     height: 32px;
+
     color: #ffffff;
     background: #397d60;
+
     font-size: var(--font-sm);
 }
 
@@ -1436,6 +1376,7 @@ body {
 .logout-btn {
     width: 30px;
     height: 30px;
+
     background: transparent;
     border: 0;
 }
@@ -1444,17 +1385,22 @@ body {
     background: var(--danger-bg);
 }
 
+/* Topbar */
+
 .topbar {
     position: sticky;
     top: 0;
+
     min-height: 74px;
     padding: 12px 0;
     margin-bottom: 30px;
+
     background: var(--topbar-bg);
     border: 0;
     border-bottom: 1px solid var(--border);
     border-radius: 0;
     box-shadow: none;
+
     backdrop-filter: blur(14px);
     overflow: visible;
 }
@@ -1477,9 +1423,11 @@ body {
 
 .topbar-date {
     padding: 7px 10px;
+
     color: var(--text-secondary);
     background: transparent;
     border: 0;
+
     font-size: var(--font-xs);
     font-weight: var(--weight-medium);
 }
@@ -1487,6 +1435,7 @@ body {
 .theme-toggle {
     width: 36px;
     height: 36px;
+
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid transparent;
@@ -1503,9 +1452,13 @@ body {
     height: 32px;
 }
 
+/* Page layout */
+
 .page-view {
     padding-bottom: 12px;
 }
+
+/* Dashboard stats */
 
 .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1516,6 +1469,7 @@ body {
 .stat-card {
     min-height: 112px;
     padding: 17px 18px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--card-radius);
@@ -1552,6 +1506,7 @@ body {
 
 .stat-card h2 {
     margin-top: 12px;
+
     color: var(--text);
     font-size: 1.65rem;
     font-weight: var(--weight-semibold);
@@ -1566,14 +1521,27 @@ body {
     display: none;
 }
 
+/* Charts */
+
 .charts-grid {
     gap: 14px;
     margin-bottom: 14px;
 }
 
+.charts-grid.is-single {
+    margin-bottom: 14px;
+}
+
+.overview-latest {
+    margin-top: 14px;
+}
+
+/* Shared content panels */
+
 .content-section,
 .chart-section {
     padding: 20px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--card-radius);
@@ -1609,30 +1577,7 @@ body {
     color: var(--green-dark);
 }
 
-.charts-grid.is-single {
-    margin-bottom: 14px;
-}
-
-.overview-latest {
-    margin-top: 14px;
-}
-
-.reports-section {
-    padding: 20px;
-}
-
-.reports-panel {
-    padding: 0;
-    border: 0;
-}
-
-.reports-container {
-    gap: 10px;
-}
-
-.report-card {
-    padding: 16px;
-}
+/* Empty states */
 
 .empty-state,
 .chart-empty {
@@ -1640,12 +1585,16 @@ body {
     font-size: var(--font-sm);
 }
 
+/* Footer */
+
 .dashboard-footer {
     max-width: 1180px;
     margin-top: 24px;
     padding: 16px 0 4px;
+
     color: var(--muted);
     border-top: 1px solid var(--border);
+
     font-size: var(--font-xs);
 }
 
@@ -1653,12 +1602,18 @@ body {
     color: var(--text-secondary);
 }
 
+/* Accessibility */
+
 button:focus-visible,
 a:focus-visible,
 .upload-btn:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: 3px;
 }
+
+/* =========================================
+   14. RESPONSIVE WORKSPACE
+========================================= */
 
 @media (max-width: 950px) {
     .main-content,
@@ -1674,9 +1629,11 @@ a:focus-visible,
         inset: 0 auto 0 0;
         width: min(280px, 86vw);
         padding: 18px 12px 14px;
+
         background: var(--sidebar-bg);
         border-right: 1px solid var(--border);
         border-radius: 0;
+
         box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
     }
 
@@ -1695,6 +1652,7 @@ a:focus-visible,
         position: fixed;
         inset: 0;
         z-index: 90;
+
         background: rgba(0, 0, 0, 0.38);
         backdrop-filter: blur(2px);
     }
@@ -1777,9 +1735,38 @@ a:focus-visible,
     }
 }
 
+/* =========================================
+   15. REPORTS COMPATIBILITY
+   Reports page styles are managed by reports.css.
+   Keep shared dashboard styles from adding
+   backgrounds, borders or left accent bars.
+========================================= */
+
 .reports-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--card-radius);
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     box-shadow: none;
+}
+
+.reports-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* Prevent old report-card accent bars */
+
+.report-card {
+    border: 1px solid var(--border) ;
+}
+
+.report-card::before {
+    content: none !important;
+    display: none !important;
 }

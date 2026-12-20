@@ -4,19 +4,19 @@
 ========================================= */
 
 .reports-section {
-    background: linear-gradient(
-        135deg,
-        var(--section-from),
-        var(--section-via)
-    );
+    background: transparent;
 }
+
+/* =========================================
+   SECTION META
+========================================= */
 
 .section-meta {
     padding: 6px 12px;
 
-    color: var(--blue-dark);
+    color: var(--forest);
     background: var(--surface);
-    border: 1px solid var(--border-accent);
+    border: 1px solid var(--border);
     border-radius: 20px;
 
     font-size: var(--font-xs);
@@ -51,7 +51,7 @@
     height: 44px;
 
     background: var(--surface);
-    border: 1px solid var(--container-border);
+    border: 1px solid var(--border);
     border-radius: 11px;
 
     transition: var(--transition);
@@ -59,7 +59,7 @@
 
 .reports-search:focus-within {
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(18, 154, 114, 0.10);
+    box-shadow: var(--focus-ring);
 }
 
 .reports-search img {
@@ -100,18 +100,23 @@
     place-items: center;
 
     color: var(--text-secondary);
-    background: var(--panel-bg);
+    background: var(--surface-soft);
     border: none;
     border-radius: 50%;
 
     font-size: 19px;
     cursor: pointer;
+    transition: var(--transition);
 }
 
 .clear-search-btn:hover {
     color: var(--text);
-    background: var(--container-border);
+    background: var(--border);
 }
+
+/* =========================================
+   FILTERS
+========================================= */
 
 .reports-filters {
     display: flex;
@@ -128,13 +133,13 @@
     padding: 0 32px 0 12px;
 
     color: var(--text);
-    background-color: var(--surface);
-    border: 1px solid var(--container-border);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
 
     font-family: inherit;
     font-size: var(--font-sm);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
 
     cursor: pointer;
     outline: none;
@@ -143,7 +148,7 @@
 
 .reports-filters select:focus {
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(18, 154, 114, 0.09);
+    box-shadow: var(--focus-ring);
 }
 
 .reports-filters select option {
@@ -156,8 +161,8 @@
     padding: 0 12px;
 
     color: var(--text-secondary);
-    background: transparent;
-    border: 1px solid var(--container-border);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
 
     font-family: inherit;
@@ -169,28 +174,34 @@
 }
 
 .reset-filters-btn:hover {
-    color: var(--green);
-    background: var(--surface);
+    color: var(--forest);
+    background: var(--surface-soft);
     border-color: var(--green);
 }
 
 /* =========================================
    REPORTS PANEL
+   Transparent wrapper - no second box
 ========================================= */
 
 .reports-panel {
-    padding: 17px;
-    overflow: hidden;
+    padding: 0;
+    overflow: visible;
 
-    background: var(--panel-bg);
-    border: 1px solid var(--container-border);
-    border-radius: 15px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .reports-container {
     display: flex;
     flex-direction: column;
     gap: 12px;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 /* =========================================
@@ -198,6 +209,9 @@
 ========================================= */
 
 .report-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     min-width: 0;
 
     display: grid;
@@ -209,25 +223,54 @@
     padding: 16px 20px;
 
     background: var(--surface);
-    border: 1px solid var(--container-border);
-    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
 
     box-shadow: var(--shadow-sm);
     transition: var(--transition);
 }
 
+/* Remove old left accent bars */
+.report-card::before,
+.report-card::after {
+    pointer-events: none;
+}
+
+.report-card::before {
+    content: none !important;
+    display: none !important;
+}
+
+/* Bottom-right decorative rounded border */
+.report-card::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 112px;
+    height: 112px;
+
+    right: -26px;
+    bottom: -48px;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    opacity: 0.55;
+}
+
 .report-card:hover {
-    transform: translateX(3px);
+    transform: translateY(-2px);
+    border-color: var(--green);
     box-shadow: var(--shadow-hover);
-    border-color: var(--border-accent);
 }
 
 .report-card h3 {
     grid-column: 1;
 
-    color: var(--navy);
+    color: var(--forest);
     font-size: var(--font-md);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
 }
 
 .report-card p {
@@ -293,10 +336,6 @@
 }
 
 @media (max-width: 480px) {
-    .reports-panel {
-        padding: 10px;
-    }
-
     .report-card {
         grid-template-columns: 1fr;
         gap: 8px;

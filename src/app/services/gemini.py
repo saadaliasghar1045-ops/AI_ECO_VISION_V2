@@ -4,6 +4,8 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai.errors import ServerError
+from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 from app.schemas.waste_reports import (
@@ -40,6 +42,19 @@ class WasteAnalysis(BaseModel):
     disposal_guidance: str
 
     diy_suggestion: DIYSuggestion | None = None
+
+
+# --------------------------------------------------
+# FRIENDLY API ERROR
+# --------------------------------------------------
+
+AI_BUSY_MESSAGE = (
+    "EcoVision currently uses a free AI API. "
+    "Due to high demand, the AI service is experiencing "
+    "peak-time traffic and cannot process your request "
+    "right now. Please try again in a few moments. "
+    "Thank you for your patience!"
+)
 
 
 async def analyze_waste_image(
@@ -92,7 +107,6 @@ async def analyze_waste_image(
          components list.
        - Use not_assessed when no reliable reference is available.
 
-    
     4. ENVIRONMENTAL POLLUTANT IDENTIFICATION:
 
         For EVERY detected object, assess its potential environmental
@@ -160,7 +174,6 @@ async def analyze_waste_image(
         - If no reliable assessment is possible, return an empty
         identified_substances list.
 
-
     5. DISPOSAL GUIDANCE
        Give practical, understandable disposal and recycling
        recommendations.
@@ -204,18 +217,28 @@ async def analyze_waste_image(
         mime_type=mime_type
     )
 
-    response = await client.aio.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=[
-            image_part,
-            prompt
-        ],
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=WasteAnalysis,
-            temperature=0.2,
+    try:
+        response = await client.aio.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=[
+                image_part,
+                prompt
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=WasteAnalysis,
+                temperature=0.2,
+            )
         )
-    )
+
+    except ServerError as e:
+        if e.code == 503:
+            raise HTTPException(
+                status_code=503,
+                detail=AI_BUSY_MESSAGE
+            ) from e
+
+        raise
 
     result = response.parsed
 

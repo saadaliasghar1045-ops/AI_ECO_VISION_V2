@@ -52,7 +52,15 @@ async function sendRequest(path, { method = "GET", token, body, headers } = {}) 
     }
 
     if (!response.ok) {
-        throw new Error(parseApiError(payload, `Request failed (${response.status})`));
+    if (response.status === 503) {
+        throw new Error(
+            "EcoVision currently uses a free AI API. Due to high demand, the AI service is experiencing peak-time traffic and cannot process your request right now. Please try again in a few moments. Thank you for your patience!"
+        );
+    }
+
+    throw new Error(
+        parseApiError(payload, `Request failed (${response.status})`)
+    );
     }
 
     return payload;

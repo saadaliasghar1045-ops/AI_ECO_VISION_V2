@@ -268,6 +268,9 @@ async def analyze_waste(
             user_preferences=user_preferences
         )
 
+    except HTTPException:
+        raise
+
     except Exception as error:
         print("GEMINI ANALYSIS ERROR:", repr(error))
         traceback.print_exc()
@@ -275,7 +278,7 @@ async def analyze_waste(
         raise HTTPException(
             status_code=502,
             detail="AI image analysis failed"
-        )
+        ) from error
 
     extension = ALLOWED_IMAGE_TYPES[file.content_type]
     filename = f"{uuid4()}.{extension}"

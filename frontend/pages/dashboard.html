@@ -9,6 +9,9 @@
         document.documentElement.dataset.theme = localStorage.getItem("ecovision-theme")
             || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+    <!-- style sheets -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,11 +36,7 @@
 
         <nav class="sidebar-nav" aria-label="Main navigation">
             <p class="nav-label">Workspace</p>
-            <!--
-              Add a page:
-              1. Put a link here with data-page="name"
-              2. Create pages/name/name.html, name.css, name.js (export mount / unmount)
-            -->
+        
             <a href="#overview" class="nav-link active" data-page="overview" title="Overview">
                 <img src="../assets/icons/dashboard.svg" alt=""><span>Overview</span>
             </a>

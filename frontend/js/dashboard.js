@@ -16,6 +16,7 @@ let currentPage = null;
 let currentModule = null;
 let loadToken = 0;
 const loadedCss = new Map();
+const pageMarkup = new Map();
 
 function setSidebarState(collapsed, persist = true) {
     appLayout.classList.toggle("sidebar-collapsed", collapsed);
@@ -155,9 +156,13 @@ async function showPage(pageName, updateHash = true) {
     pageStage.innerHTML = `<p class="empty-state">Loading ${pageTitles[pageName] || pageName}...</p>`;
 
     try {
-        const response = await fetch(assets.html, { cache: "no-cache" });
-        if (!response.ok) throw new Error(`Could not load ${pageName} view`);
-        const markup = await response.text();
+        let markup = pageMarkup.get(pageName);
+        if (!markup) {
+            const response = await fetch(assets.html, { cache: "no-cache" });
+            if (!response.ok) throw new Error(`Could not load ${pageName} view`);
+            markup = await response.text();
+            pageMarkup.set(pageName, markup);
+        }
         if (token !== loadToken) return;
 
         pageStage.innerHTML = markup;
@@ -226,6 +231,12 @@ async function initializeDashboard() {
         const fullName = user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
         updateUserDetails(fullName, user.email || "");
 
+        // open the requested page first so the profile request never delays it
+        // the community page saves the clicked link, in case the #page part is lost on the way
+        const wanted = sessionStorage.getItem("ecovision-page");
+        sessionStorage.removeItem("ecovision-page");
+        const pageReady = showPage(wanted || location.hash.slice(1) || "overview", Boolean(wanted));
+
         try {
             const profile = await fetchProfile(currentSession.access_token);
             const name = profile.full_name || profile.username;
@@ -237,7 +248,8 @@ async function initializeDashboard() {
             console.error("Profile loading error:", profileError);
         }
 
-        await showPage(location.hash.slice(1) || "overview", false);
+
+        await pageReady;
     } catch (error) {
         console.error("Dashboard initialization error:", error);
     }

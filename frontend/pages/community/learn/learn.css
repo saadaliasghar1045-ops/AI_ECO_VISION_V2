@@ -1,0 +1,8 @@
+.c-me h3{margin:0;font-size:22px;color:var(--text)}
+.c-stat{margin-left:auto;text-align:center;min-width:90px}
+.c-stat+.c-stat{margin-left:0}
+.c-stat b{display:block;font-size:30px;color:var(--green)}
+.c-badge{display:flex;flex-direction:column;align-items:center;gap:6px;width:130px;padding:14px;text-align:center;border:1px solid var(--border-green);border-radius:14px;background:var(--mint);color:var(--text);font-weight:700;transition:transform .25s}
+.c-badge:hover{transform:translateY(-4px) rotate(-2deg)}
+.c-badge img{width:28px;filter:var(--icon-filter,none)}
+#me h2{margin-top:20px}

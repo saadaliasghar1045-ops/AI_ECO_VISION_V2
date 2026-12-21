@@ -1770,3 +1770,8 @@ a:focus-visible,
     content: none !important;
     display: none !important;
 }
+
+/* sidebar holds workspace and community links */
+.sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.sidebar-nav > * { flex-shrink: 0; }
+.nav-split { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--border); }

@@ -9,6 +9,7 @@ from app.routers.waste_reports import router as reports_router
 from app.routers.kabaria_bucket import router as bucket_router
 from app.routers.community import router as community_router
 from app.routers.eco_knowledge import router as eco_knowledge_router
+from app.routers.community_insights import router as insights_router
 
 
 import uvicorn 
@@ -39,6 +40,7 @@ app.include_router(reports_router)
 app.include_router(bucket_router)
 app.include_router(community_router)
 app.include_router(eco_knowledge_router)
+app.include_router(insights_router)
 
 @app.get("/")
 def home():

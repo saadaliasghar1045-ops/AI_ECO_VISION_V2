@@ -34,7 +34,7 @@ async function readBody(response) {
     }
 }
 
-export async function apiRequest(path, { method = "GET", token, body, headers } = {}) {
+async function sendRequest(path, { method = "GET", token, body, headers } = {}) {
     const requestHeaders = new Headers(headers || {});
     if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
 
@@ -58,6 +58,78 @@ export async function apiRequest(path, { method = "GET", token, body, headers } 
     return payload;
 }
 
+// GET answers are kept for a short time, so moving between pages does not refetch them.
+// Any change (POST, PATCH, DELETE) clears everything that was saved.
+const CACHE_MS = 2 * 60 * 1000;
+const PREFIX = "eco-cache:";
+const memory = new Map();
+const pending = new Map();
+let cacheVersion = 0;
+
+function userOf(token) {
+    try {
+        return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+    } catch {
+        return token;
+    }
+}
+
+export function clearApiCache() {
+    cacheVersion++;
+    reportsCache = null;
+    memory.clear();
+    pending.clear();
+    try {
+        Object.keys(sessionStorage).filter(key => key.startsWith(PREFIX)).forEach(key => sessionStorage.removeItem(key));
+    } catch { /* storage unavailable */ }
+}
+
+function readSaved(key) {
+    try {
+        const saved = memory.get(key) || JSON.parse(sessionStorage.getItem(key));
+        return saved && Date.now() - saved.time < CACHE_MS ? saved : null;
+    } catch {
+        return null;
+    }
+}
+
+export async function apiRequest(path, options = {}) {
+    if (options.method && options.method !== "GET") {
+        clearApiCache();
+        try {
+            return await sendRequest(path, options);
+        } finally {
+            clearApiCache();
+        }
+    }
+
+    // challenge questions are always asked for again
+    if (path.includes("questions")) return sendRequest(path, options);
+
+    const key = `${PREFIX}${userOf(options.token || "")}:${path}`;
+    const saved = !options.fresh && readSaved(key);
+    if (saved) return JSON.parse(saved.body);
+
+    if (!pending.has(key)) {
+        const startedAt = cacheVersion;
+        const request = sendRequest(path, options).then(data => {
+            const body = JSON.stringify(data);
+            if (startedAt === cacheVersion) {
+                const entry = { time: Date.now(), body };
+                memory.set(key, entry);
+                try {
+                    sessionStorage.setItem(key, JSON.stringify(entry));
+                } catch { /* too large to store: memory still has it */ }
+            }
+            return body;
+        }).finally(() => {
+            if (pending.get(key) === request) pending.delete(key);
+        });
+        pending.set(key, request);
+    }
+    return JSON.parse(await pending.get(key));
+}
+
 export async function fetchProfile(token) {
     return apiRequest("/profile/me", { token });
 }
@@ -65,7 +137,7 @@ export async function fetchProfile(token) {
 export async function fetchReports(token, { refresh = false } = {}) {
     if (reportsCache && !refresh) return reportsCache;
 
-    const data = await apiRequest("/reports/", { token });
+    const data = await apiRequest("/reports/", { token, fresh: refresh });
     reportsCache = Array.isArray(data) ? data : [];
     return reportsCache;
 }

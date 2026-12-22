@@ -66,8 +66,6 @@ async function sendRequest(path, { method = "GET", token, body, headers } = {}) 
     return payload;
 }
 
-// GET answers are kept for a short time, so moving between pages does not refetch them.
-// Any change (POST, PATCH, DELETE) clears everything that was saved.
 const CACHE_MS = 2 * 60 * 1000;
 const PREFIX = "eco-cache:";
 const memory = new Map();

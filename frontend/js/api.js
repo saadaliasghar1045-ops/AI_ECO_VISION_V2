@@ -1,3 +1,5 @@
+import { supabase, checkSession } from "./supabase.js";
+
 const API_BASE_URL = "https://aiecovision-production.up.railway.app";
 
 let reportsCache = null;
@@ -34,7 +36,7 @@ async function readBody(response) {
     }
 }
 
-async function sendRequest(path, { method = "GET", token, body, headers } = {}) {
+async function sendRequest(path, { method = "GET", token, body, headers } = {}, retried = false) {
     const requestHeaders = new Headers(headers || {});
     if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
 
@@ -47,8 +49,24 @@ async function sendRequest(path, { method = "GET", token, body, headers } = {}) 
     const payload = await readBody(response);
 
     if (response.status === 401) {
-        redirectToLogin();
-        throw new Error("Your session has expired. Please log in again.");
+        // the token may just be old: try once more with a fresh one
+        if (!retried) {
+            let { data } = await supabase.auth.getSession();
+            if (data.session?.access_token === token) {
+                ({ data } = await supabase.auth.refreshSession());
+            }
+            if (data.session) {
+                const fresh = data.session.access_token;
+                return sendRequest(path, { method, token: fresh, body, headers }, true);
+            }
+        }
+
+        // go to login only when the session is really gone, otherwise we loop
+        if (await checkSession() === "signed-out") {
+            redirectToLogin();
+            throw new Error("Your session has expired. Please log in again.");
+        }
+        throw new Error("The server could not verify your login. Please try again shortly.");
     }
 
     if (!response.ok) {

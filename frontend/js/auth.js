@@ -1,14 +1,13 @@
 
-import { supabase } from "./supabase.js";
+import { supabase, checkSession } from "./supabase.js";
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
 
 // auto redirecting 
 if (loginForm || signupForm) {
-    const { data: { session } } = await supabase.auth.getSession();
-
-    if (session) {
+    // only leave this page if the server accepts the saved session
+    if (await checkSession() === "valid") {
         window.location.replace("dashboard.html");
     }
 }

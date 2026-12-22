@@ -132,3 +132,7 @@ document.querySelectorAll(".picks button").forEach((button) => {
     });
 });
 
+
+// wake the backend as soon as the page opens; the reply is not needed
+fetch("https://aiecovision-production.up.railway.app/", { mode: "no-cors", cache: "no-store" })
+    .catch(() => {});

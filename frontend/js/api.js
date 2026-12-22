@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://aiecovision-production.up.railway.app/";
+const API_BASE_URL = "https://aiecovision-production.up.railway.app";
 
 let reportsCache = null;
 

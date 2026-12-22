@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoVision | See what your waste is made of</title>
+    <script>
+        document.documentElement.dataset.theme = localStorage.getItem("ecovision-theme")
+            || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/landing.css?v=8">
+</head>
+<body>
+    <header class="hero">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <nav>
+            <a href="index.html" class="brand">✳ EcoVision</a>
+            <div>
+                <button type="button" id="theme-toggle" aria-label="Switch light or dark theme" title="Switch theme">
+                    <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/></svg>
+                </button>
+                <a href="pages/login.html">Sign in</a>
+            </div>
+        </nav>
+        <div class="hero-copy">
+            <h1>Waste has a second story.</h1>
+            <p>Photograph it. EcoVision tells you what it is made of, whether it can be recycled and if it needs careful handling.</p>
+            <a href="pages/signup.html" class="button">Create your account</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="ticker" aria-hidden="true"><p></p></div>
+
+        <section class="steps">
+            <h2>From a photo to a next step</h2>
+            <ol>
+                <li><h3>Upload a photo</h3><p>A bottle on the desk or a pile by the gate. One clear picture is enough to start.</p></li>
+                <li><h3>Read the analysis</h3><p>See materials, recyclability, possible hazards and practical disposal advice.</p></li>
+                <li><h3>Act on it</h3><p>Save the report, or add the item to a kabaria bucket when a kabaria can take it.</p></li>
+            </ol>
+        </section>
+
+        <section class="together">
+            <div class="stage">
+            <canvas id="globe" role="img" aria-label="A globe zooms into Pakistan, where cities join into one network"></canvas>
+            <div class="vignette"></div>
+            <div class="story">
+                <h2>One dot cannot clean a country.</h2>
+                <p class="lesson">Together we can improve Pakistan’s environment.</p>
+                <p class="caption" aria-hidden="true"></p>
+                <p class="cue">Keep scrolling</p>
+                <small>An illustration of the idea, not live user data.</small>
+            </div>
+            </div>
+        </section>
+
+        <section class="try">
+            <h2>Pick something you threw away</h2>
+            <div class="picks" role="group" aria-label="Sample items">
+                <button type="button" aria-pressed="true" data-item="bottle">Water bottle</button>
+                <button type="button" aria-pressed="false" data-item="can">Drink can</button>
+                <button type="button" aria-pressed="false" data-item="box">Cardboard box</button>
+                <button type="button" aria-pressed="false" data-item="battery">Old battery</button>
+            </div>
+            <div class="result" aria-live="polite">
+                <h3 id="r-material">PET plastic</h3>
+                <p id="r-state">Generally recyclable</p>
+                <p id="r-tip">Empty it, rinse it and keep it dry before handing it over.</p>
+                <small>Sample results. Sign in to analyze your own photo.</small>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2>Everything stays on record</h2>
+            <dl>
+                <div><dt>Dashboard</dt><dd>Charts of the materials and hazards you have detected.</dd></div>
+                <div><dt>Reports</dt><dd>Every saved analysis, with filters to find it again.</dd></div>
+                <div><dt>Kabaria bucket</dt><dd>Collect the items a scrap dealer will accept.</dd></div>
+                <div><dt>Community</dt><dd>Lessons, challenges, badges and a leaderboard.</dd></div>
+            </dl>
+        </section>
+
+        <section class="closing">
+            <h2>Start with the thing nearest your bin.</h2>
+            <a href="pages/signup.html" class="button">Create your account</a>
+        </section>
+    </main>
+
+    <footer>
+        <p class="made">Grown with care by <strong>Saad Ali Asghar</strong> one sorted piece at a time, for a cleaner Pakistan.</p>
+        <span aria-hidden="true">EcoVision</span>
+    </footer>
+    <script src="js/landing.js?v=8"></script>
+    <script src="js/world.js?v=8"></script>
+    <script src="js/map.js?v=8"></script>
+    <script src="js/lenis.min.js"></script>
+    <script src="js/scroll.js?v=8"></script>
+</body>
+</html>

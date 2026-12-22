@@ -1,3 +1,7 @@
+/* =========================================================
+   ECOVISION LANDING PAGE — RESPONSIVE CSS
+   Original design preserved with mobile-specific corrections
+========================================================= */
 
 :root {
     --green: #23865a;
@@ -22,10 +26,6 @@
     --border: #3d3d3d;
 }
 
-/* =========================
-   RESET & GLOBAL
-========================= */
-
 * {
     margin: 0;
     padding: 0;
@@ -34,7 +34,6 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 24px;
 }
 
 body {
@@ -42,18 +41,6 @@ body {
     color: var(--text);
     font: 0.94rem/1.6 "Manrope", sans-serif;
     overflow-x: hidden;
-    overflow-x: clip;
-    min-width: 320px;
-}
-
-img,
-canvas,
-svg {
-    max-width: 100%;
-}
-
-canvas {
-    display: block;
 }
 
 a {
@@ -61,39 +48,12 @@ a {
     text-decoration: none;
 }
 
-button {
-    font: inherit;
-}
-
 :focus-visible {
     outline: 3px solid var(--green);
     outline-offset: 3px;
 }
 
-h1,
-h2,
-h3,
-dt,
-.brand,
-footer span,
-.steps li::before {
-    font-family: "Bricolage Grotesque", "Manrope", sans-serif;
-    font-optical-sizing: auto;
-}
-
-h1,
-h2 {
-    text-wrap: balance;
-    overflow-wrap: break-word;
-}
-
-p {
-    overflow-wrap: break-word;
-}
-
-/* =========================
-   HERO
-========================= */
+/* ========================= HERO ========================= */
 
 .hero {
     position: relative;
@@ -117,7 +77,6 @@ p {
 nav,
 .hero-copy {
     position: relative;
-    z-index: 1;
 }
 
 nav {
@@ -125,24 +84,18 @@ nav {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px 24px;
+    gap: 12px;
     padding: 24px var(--gutter);
 }
 
-nav > div {
+nav div {
     display: flex;
     gap: 24px;
     align-items: center;
-    flex-wrap: wrap;
     font-weight: 600;
 }
 
 nav button {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 40px;
-    min-height: 40px;
     background: none;
     border: 0;
     color: var(--muted);
@@ -172,11 +125,10 @@ nav button .sun,
 .brand {
     font-size: 1.15rem;
     font-weight: 800;
-    white-space: nowrap;
 }
 
 .hero-copy {
-    padding: 0 var(--gutter) clamp(48px, 8vh, 100px);
+    padding: 0 var(--gutter) 8vh;
     pointer-events: none;
 }
 
@@ -192,31 +144,40 @@ nav button .sun,
     max-width: 42ch;
     margin: 28px 0;
     color: var(--muted);
-    font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+    font-size: 1.05rem;
 }
 
 .button {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 48px;
+    display: inline-block;
     pointer-events: auto;
     padding: 14px 26px;
     border-radius: 8px;
     background: var(--green-dark);
     color: #fff;
     font-weight: 700;
-    text-align: center;
-    transition: filter 0.2s, transform 0.2s;
 }
 
 .button:hover {
     filter: brightness(1.12);
 }
 
-/* =========================
-   HEADINGS
-========================= */
+/* ========================= TYPOGRAPHY ========================= */
+
+h1,
+h2,
+h3,
+dt,
+.brand,
+footer span,
+.steps li::before {
+    font-family: "Bricolage Grotesque", "Manrope", sans-serif;
+    font-optical-sizing: auto;
+}
+
+h1,
+h2 {
+    text-wrap: balance;
+}
 
 h2 {
     font-size: clamp(2rem, 4.5vw, 4rem);
@@ -229,17 +190,13 @@ h3 {
     margin: 8px 0;
 }
 
-/* =========================
-   STEPS
-========================= */
+/* ========================= STEPS ========================= */
 
 .steps {
-    position: relative;
-    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
-    padding: clamp(80px, 16vh, 180px) var(--gutter);
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    padding: 16vh var(--gutter);
 }
 
 .steps h2 {
@@ -250,7 +207,6 @@ h3 {
 }
 
 .steps ol {
-    min-width: 0;
     list-style: none;
     counter-reset: step;
 }
@@ -258,7 +214,6 @@ h3 {
 .steps li {
     counter-increment: step;
     padding-bottom: 14vh;
-    transition: opacity 0.7s, transform 0.7s;
 }
 
 .steps li:last-child {
@@ -272,56 +227,48 @@ h3 {
 .steps li::before {
     content: counter(step);
     display: block;
-    font-size: clamp(4.5rem, 8vw, 7rem);
+    font-size: 7rem;
     line-height: 1;
     font-weight: 800;
     color: var(--green);
 }
 
-.steps li p {
+li p {
     max-width: 36ch;
     color: var(--muted);
 }
 
-/* =========================
-   FEATURES
-========================= */
+/* ========================= FEATURES ========================= */
 
 .features {
-    position: relative;
-    isolation: isolate;
-    padding: clamp(72px, 12vh, 140px) var(--gutter);
+    padding: 12vh var(--gutter);
     background: var(--soft);
 }
 
 .features h2 {
-    max-width: 11ch;
     margin-left: auto;
+    max-width: 11ch;
     text-align: right;
 }
 
 .features dl {
-    margin-top: clamp(48px, 8vh, 96px);
+    margin-top: 8vh;
 }
 
 .features dl div {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: 3fr 2fr;
     align-items: center;
     gap: 24px;
     padding: 28px 0;
     border-top: 1px solid var(--border);
-    opacity: 1;
-    transition: opacity 0.7s, transform 0.7s;
 }
 
 .features dt {
-    min-width: 0;
     font-size: clamp(1.8rem, 5vw, 4.5rem);
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1.1;
-    overflow-wrap: anywhere;
     transition: color 0.2s, transform 0.2s;
 }
 
@@ -331,23 +278,19 @@ h3 {
 }
 
 .features dd {
-    min-width: 0;
     color: var(--muted);
 }
 
-/* =========================
-   CLOSING SECTION
-========================= */
+/* ========================= CLOSING ========================= */
 
 .closing {
     min-height: 80vh;
-    min-height: 80svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-end;
     gap: 40px;
-    padding: clamp(72px, 10vh, 120px) var(--gutter);
+    padding: 10vh var(--gutter);
     background:
         radial-gradient(
             circle at 0 100%,
@@ -366,9 +309,52 @@ h3 {
     font-size: clamp(2.6rem, 7vw, 6.5rem);
 }
 
-/* =========================
-   TICKER
-========================= */
+/* ========================= FOOTER ========================= */
+
+footer {
+    padding: 32px var(--gutter) 0;
+    overflow: hidden;
+}
+
+footer span {
+    display: block;
+    font-size: 17vw;
+    line-height: 0.8;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    color: var(--green);
+    transform: translateY(12%);
+}
+
+footer {
+    padding-top: 12vh;
+    border-top: 1px solid var(--border);
+}
+
+.made {
+    font: italic 400 clamp(1.5rem, 3vw, 2.6rem)/1.3 "Instrument Serif", serif;
+    color: var(--muted);
+    margin-bottom: 8vh;
+}
+
+.made strong {
+    display: block;
+    font-weight: 400;
+    font-size: clamp(3.4rem, 11vw, 10rem);
+    line-height: 1.05;
+    color: var(--green);
+}
+
+footer span {
+    font-family: "Instrument Serif", serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 23vw;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--green);
+}
+
+/* ========================= TICKER ========================= */
 
 .ticker {
     overflow: hidden;
@@ -382,7 +368,6 @@ h3 {
     width: max-content;
     font: 500 2rem "Bricolage Grotesque", sans-serif;
     animation: slide 30s linear infinite;
-    will-change: transform;
 }
 
 .ticker span {
@@ -402,16 +387,12 @@ h3 {
     }
 }
 
-/* =========================
-   TRY / INTERACTIVE SECTION
-========================= */
+/* ========================= TRY SECTION ========================= */
 
 .try {
-    position: relative;
-    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 32px clamp(32px, 5vw, 64px);
+    grid-template-columns: 2fr 3fr;
+    gap: 32px 64px;
     padding: 4vh var(--gutter) 16vh;
 }
 
@@ -421,20 +402,16 @@ h3 {
 }
 
 .picks {
-    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
 
 .picks button {
-    max-width: 100%;
     background: none;
     border: 0;
     cursor: pointer;
     color: var(--muted);
-    text-align: left;
-    overflow-wrap: anywhere;
     font: 500 clamp(1.4rem, 2.6vw, 2.2rem)/1.8 "Bricolage Grotesque", sans-serif;
     transition: transform 0.25s, color 0.25s;
 }
@@ -446,7 +423,6 @@ h3 {
 }
 
 .result {
-    min-width: 0;
     padding: 8px 0 8px clamp(20px, 4vw, 56px);
     border-left: 4px solid var(--green);
 }
@@ -455,13 +431,12 @@ h3 {
     font-size: clamp(2.4rem, 6vw, 5.5rem);
     line-height: 1;
     margin: 0 0 16px;
-    overflow-wrap: anywhere;
 }
 
 .result p {
     max-width: 40ch;
     margin-bottom: 12px;
-    font-size: clamp(1rem, 1.5vw, 1.1rem);
+    font-size: 1.1rem;
 }
 
 .result small {
@@ -479,9 +454,7 @@ h3 {
     }
 }
 
-/* =========================
-   SHARED SECTION EFFECTS
-========================= */
+/* ========================= SHARED SECTION EFFECTS ========================= */
 
 .steps,
 .try,
@@ -492,12 +465,93 @@ footer {
     isolation: isolate;
 }
 
+.steps li,
+.features dl div {
+    opacity: 1;
+}
+
 .hidden-row {
     opacity: 0 !important;
     transform: translateX(48px);
 }
 
-/* Contour lines */
+.steps li,
+.features dl div {
+    transition: opacity 0.7s, transform 0.7s;
+}
+
+/* ========================= NAV THEME ICON ========================= */
+
+nav button svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+/* ========================= GLOBE STORY ========================= */
+
+.together {
+    position: relative;
+    height: 420vh;
+    background: #06141c;
+    color: #fff;
+}
+
+.stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+#globe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.story {
+    position: relative;
+    max-width: 420px;
+    padding: 10vh 0 0 var(--gutter);
+    pointer-events: none;
+    text-shadow: 0 2px 16px #06141c;
+}
+
+.lesson {
+    margin: 24px 0;
+    font: italic 400 clamp(1.8rem, 3.4vw, 3rem)/1.15 "Instrument Serif", serif;
+    color: #9ff0c8;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1s, transform 1s;
+}
+
+.done .lesson {
+    opacity: 1;
+    transform: none;
+}
+
+.story button {
+    pointer-events: auto;
+    display: block;
+    margin-bottom: 12px;
+    padding: 8px 18px;
+    border: 1px solid #55b889;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Quiet contour lines */
 
 .steps::before,
 .try::before,
@@ -526,115 +580,7 @@ footer {
     }
 }
 
-/* =========================
-   GLOBE STORY SECTION
-========================= */
-
-.together {
-    position: relative;
-    height: 420vh;
-    background: #06141c;
-    color: #fff;
-}
-
-.stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-    box-shadow: none;
-    isolation: isolate;
-}
-
-#globe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    filter: saturate(1.1) contrast(1.05);
-}
-
-.story {
-    position: relative;
-    z-index: 1;
-    width: min(100% - var(--gutter) * 2, 420px);
-    padding: 10vh 0 0 var(--gutter);
-    pointer-events: none;
-    text-shadow: 0 2px 16px #06141c;
-}
-
-.lesson {
-    margin: 24px 0;
-    font: italic 400 clamp(1.8rem, 3.4vw, 3rem)/1.15 "Instrument Serif", serif;
-    color: #9ff0c8;
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 1s, transform 1s;
-}
-
-.done .lesson {
-    opacity: 1;
-    transform: none;
-}
-
-.story button {
-    pointer-events: auto;
-    display: block;
-    min-height: 44px;
-    margin-bottom: 12px;
-    padding: 8px 18px;
-    border: 1px solid #55b889;
-    border-radius: 8px;
-    background: transparent;
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
-}
-
-.vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-        ellipse at 60% 50%,
-        transparent 45%,
-        rgba(0,0,0,0.65)
-    );
-}
-
-.caption {
-    min-height: 1.4em;
-    font: italic 400 2rem "Instrument Serif", serif;
-}
-
-/* Cinematic bars */
-
-.stage::before,
-.stage::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 7vh;
-    background: #000;
-    z-index: 2;
-    transform: scaleY(var(--bars, 0));
-}
-
-.stage::before {
-    top: 0;
-    transform-origin: top;
-}
-
-.stage::after {
-    bottom: 0;
-    transform-origin: bottom;
-}
-
-/* =========================
-   PROGRESS & REVEAL
-========================= */
+/* Globe story finishing details */
 
 .cue {
     color: #9ff0c8;
@@ -660,9 +606,7 @@ footer {
 .reveal {
     opacity: 0;
     transform: translateY(48px);
-    transition:
-        opacity 0.8s,
-        transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .reveal.shown {
@@ -670,9 +614,7 @@ footer {
     transform: none;
 }
 
-/* =========================
-   CINEMA EFFECTS
-========================= */
+/* ========================= CINEMA EFFECTS ========================= */
 
 html.cinema {
     scroll-behavior: auto;
@@ -714,137 +656,242 @@ html.cinema {
     clip-path: circle(calc(var(--p) * 150%) at 50% 0);
 }
 
-/* =========================
-   FOOTER
-========================= */
-
-footer {
-    padding: 12vh var(--gutter) 0;
-    border-top: 1px solid var(--border);
-    overflow: hidden;
+#field {
+    transform-origin: 70% 45%;
 }
 
-.made {
-    font: italic 400 clamp(1.5rem, 3vw, 2.6rem)/1.3 "Instrument Serif", serif;
-    color: var(--muted);
-    margin-bottom: 8vh;
+/* Film look for globe story */
+
+.stage::before,
+.stage::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 7vh;
+    background: #000;
+    z-index: 2;
+    transform: scaleY(var(--bars, 0));
 }
 
-.made strong {
-    display: block;
-    font-weight: 400;
-    font-size: clamp(3.4rem, 11vw, 10rem);
-    line-height: 1.05;
-    color: var(--green);
-    overflow-wrap: anywhere;
+.stage::before {
+    top: 0;
+    transform-origin: top;
 }
 
-footer span {
-    display: block;
-    font-family: "Instrument Serif", serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(4rem, 23vw, 22rem);
-    line-height: 0.8;
-    letter-spacing: -0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--green);
-    transform: translateY(12%);
-    white-space: nowrap;
+.stage::after {
+    bottom: 0;
+    transform-origin: bottom;
 }
 
-/* =========================
-   LARGE TABLETS
-========================= */
-
-@media (max-width: 1024px) {
-    :root {
-        --gutter: clamp(28px, 5vw, 56px);
-    }
-
-    .steps {
-        gap: 36px;
-    }
-
-    .steps li:nth-child(2) {
-        margin-left: 10%;
-    }
-
-    .features dl div {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    }
-
-    .try {
-        gap: 32px;
-    }
-
-    .together {
-        height: 380vh;
-    }
-
-    .story {
-        padding-top: 9vh;
-    }
+#globe {
+    filter: saturate(1.1) contrast(1.05);
 }
 
-/* =========================
-   TABLETS & MOBILE
-========================= */
+.together .story {
+    z-index: 1;
+}
+
+.stage {
+    box-shadow: none;
+    isolation: isolate;
+}
+
+.vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 60% 50%,
+        transparent 45%,
+        rgba(0,0,0,0.65)
+    );
+}
+
+.caption {
+    font: italic 400 2rem "Instrument Serif", serif;
+    min-height: 1.4em;
+}
+
+/* Film grain */
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    opacity: 0.05;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* =========================================================
+   RESPONSIVE CORRECTIONS
+========================================================= */
+
+/* Tablet */
 
 @media (max-width: 760px) {
     :root {
-        --gutter: clamp(20px, 5vw, 36px);
+        --gutter: 24px;
     }
 
-    /* Navigation */
+    .steps,
+    .features dl div {
+        grid-template-columns: 1fr;
+    }
+
+    .steps {
+        gap: 48px;
+        padding-top: 90px;
+        padding-bottom: 90px;
+    }
+
+    .steps h2 {
+        position: static;
+    }
+
+    .steps li:nth-child(2) {
+        margin-left: 0;
+    }
+
+    .steps li {
+        padding-bottom: 72px;
+    }
+
+    .features dl div {
+        gap: 10px;
+    }
+
+    .try {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .try h2 {
+        grid-column: auto;
+    }
+
+    .closing {
+        align-items: flex-start;
+    }
+
+    .hero-copy h1 {
+        font-size: clamp(3.4rem, 11vw, 6rem);
+    }
+
+    .story {
+        max-width: min(420px, calc(100% - var(--gutter) * 2));
+    }
+}
+
+/* Mobile navigation and layout */
+
+@media (max-width: 600px) {
+    :root {
+        --gutter: 20px;
+    }
+
+    /* Compact top bar: keep brand, links and theme control on one row
+       when space permits, without the tall wrapped navigation. */
 
     nav {
-        padding-top: 20px;
-        padding-bottom: 20px;
-        gap: 12px;
+        width: 100%;
+        min-height: 62px;
+        padding: 10px var(--gutter);
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .brand {
+        flex: 0 0 auto;
+        font-size: 1rem;
+        line-height: 1.2;
+        white-space: nowrap;
     }
 
     nav > div {
-        gap: clamp(12px, 3vw, 20px);
+        min-width: 0;
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: clamp(8px, 2.5vw, 16px);
+        font-size: clamp(0.72rem, 2.8vw, 0.84rem);
+    }
+
+    nav > div a {
+        white-space: nowrap;
+    }
+
+    nav button {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        padding: 6px;
+    }
+
+    nav button svg {
+        width: 19px;
+        height: 19px;
     }
 
     /* Hero */
 
     .hero {
-        min-height: 720px;
-        min-height: max(720px, 100svh);
+        min-height: 100svh;
+        min-height: max(650px, 100svh);
     }
 
     .hero-copy {
-        padding-bottom: 64px;
+        padding: 0 var(--gutter) 56px;
     }
 
     .hero-copy h1 {
-        max-width: 10ch;
-        font-size: clamp(3.5rem, 12vw, 6rem);
+        max-width: 9ch;
+        font-size: clamp(3.2rem, 12.5vw, 5rem);
+        line-height: 0.96;
     }
 
     .hero-copy p {
-        max-width: 38ch;
-        margin: 22px 0;
+        max-width: 36ch;
+        margin: 18px 0 22px;
+        font-size: 0.94rem;
+    }
+
+    /* Make the dashboard/primary button compact on phones */
+
+    .button {
+        display: inline-flex;
+        width: auto;
+        min-height: 40px;
+        padding: 9px 17px;
+        border-radius: 7px;
+        font-size: 0.84rem;
+        line-height: 1.2;
     }
 
     /* Steps */
 
     .steps {
         grid-template-columns: minmax(0, 1fr);
-        gap: 56px;
-        padding-top: 100px;
-        padding-bottom: 100px;
+        gap: 42px;
+        padding: 76px var(--gutter);
     }
 
     .steps h2 {
         position: static;
-        max-width: 14ch;
+        max-width: 13ch;
     }
 
     .steps li {
-        padding-bottom: 72px;
+        padding-bottom: 52px;
     }
 
     .steps li:nth-child(2) {
@@ -852,41 +899,62 @@ footer span {
     }
 
     .steps li::before {
-        font-size: clamp(4.5rem, 15vw, 6rem);
+        font-size: clamp(4rem, 17vw, 5.5rem);
     }
 
     /* Features */
 
     .features {
-        padding-top: 90px;
-        padding-bottom: 90px;
+        padding: 76px var(--gutter);
+    }
+
+    .features h2 {
+        margin-left: 0;
+        text-align: left;
     }
 
     .features dl {
-        margin-top: 56px;
+        margin-top: 42px;
     }
 
     .features dl div {
         grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 24px 0;
+        gap: 8px;
+        padding: 22px 0;
     }
 
     .features dt {
-        font-size: clamp(2rem, 7vw, 3.5rem);
+        font-size: clamp(1.8rem, 7.5vw, 2.8rem);
     }
 
     .features dl div:hover dt {
         transform: none;
     }
 
+    /* Ticker */
+
+    .ticker {
+        padding: 13px 0;
+    }
+
+    .ticker p {
+        font-size: 1.45rem;
+    }
+
+    .ticker span {
+        padding-right: 28px;
+    }
+
+    .ticker span::after {
+        margin-left: 28px;
+    }
+
     /* Try section */
 
     .try {
         grid-template-columns: minmax(0, 1fr);
-        gap: 36px;
-        padding-top: 60px;
-        padding-bottom: 100px;
+        gap: 28px;
+        padding: 58px var(--gutter) 82px;
     }
 
     .try h2 {
@@ -894,40 +962,49 @@ footer span {
     }
 
     .picks {
-        gap: 4px;
+        gap: 2px;
     }
 
     .picks button {
-        min-height: 44px;
-        font-size: clamp(1.5rem, 5vw, 2rem);
-        line-height: 1.4;
+        min-height: 42px;
         padding: 5px 0;
+        font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+        line-height: 1.35;
+        text-align: left;
     }
 
     .picks button[aria-pressed="true"] {
-        transform: translateX(10px);
+        transform: translateX(8px);
     }
 
     .result {
-        padding-left: 24px;
+        min-width: 0;
+        padding: 8px 0 8px 18px;
+        border-left-width: 3px;
     }
 
     .result h3 {
-        font-size: clamp(2.5rem, 10vw, 4rem);
+        font-size: clamp(2.2rem, 10vw, 3.6rem);
+        overflow-wrap: anywhere;
+    }
+
+    .result p {
+        font-size: 0.98rem;
     }
 
     /* Closing */
 
     .closing {
-        min-height: 65vh;
-        min-height: 65svh;
+        min-height: 62vh;
+        min-height: 62svh;
         align-items: flex-start;
-        gap: 28px;
+        gap: 26px;
+        padding: 72px var(--gutter);
     }
 
     .closing h2 {
         max-width: 12ch;
-        font-size: clamp(2.8rem, 9vw, 5rem);
+        font-size: clamp(2.5rem, 10vw, 4.5rem);
     }
 
     /* Globe story */
@@ -942,224 +1019,24 @@ footer span {
     }
 
     .story {
-        width: min(100% - var(--gutter) * 2, 420px);
-        padding-top: 12vh;
-    }
-
-    .lesson {
-        font-size: clamp(1.8rem, 6vw, 2.5rem);
-    }
-
-    .caption {
-        font-size: clamp(1.5rem, 5vw, 2rem);
-    }
-
-    .stage::before,
-    .stage::after {
-        height: 4vh;
-    }
-
-    /* Footer */
-
-    footer {
-        padding-top: 80px;
-    }
-
-    .made {
-        margin-bottom: 56px;
-    }
-
-    .made strong {
-        font-size: clamp(3.2rem, 12vw, 6rem);
-    }
-
-    footer span {
-        font-size: clamp(5rem, 22vw, 12rem);
-    }
-}
-
-/* =========================
-   SMALL MOBILE
-========================= */
-
-@media (max-width: 480px) {
-    :root {
-        --gutter: 20px;
-    }
-
-    body {
-        font-size: 0.9rem;
-    }
-
-    /* Navigation */
-
-    nav {
-        align-items: flex-start;
-        padding-top: 16px;
-        padding-bottom: 16px;
-        gap: 14px;
-    }
-
-    nav > div {
-        gap: 12px;
-    }
-
-    nav button {
-        min-width: 40px;
-        min-height: 40px;
-    }
-
-    .brand {
-        font-size: 1.05rem;
-    }
-
-    /* Hero */
-
-    .hero {
-        min-height: 680px;
-        min-height: max(680px, 100svh);
-    }
-
-    .hero-copy {
-        padding-bottom: 48px;
-    }
-
-    .hero-copy h1 {
-        font-size: clamp(3.2rem, 14vw, 4.8rem);
-        line-height: 0.98;
-    }
-
-    .hero-copy p {
-        font-size: 0.95rem;
-        margin: 18px 0 22px;
-    }
-
-    .button {
-        width: 100%;
-        max-width: 260px;
-        padding: 13px 20px;
-    }
-
-    /* Steps */
-
-    .steps {
-        gap: 42px;
-        padding-top: 76px;
-        padding-bottom: 76px;
-    }
-
-    .steps h2,
-    .features h2,
-    .try h2 {
-        font-size: clamp(2rem, 10vw, 3rem);
-    }
-
-    .steps li {
-        padding-bottom: 56px;
-    }
-
-    .steps li::before {
-        font-size: 4.5rem;
-    }
-
-    /* Features */
-
-    .features {
-        padding-top: 76px;
-        padding-bottom: 76px;
-    }
-
-    .features h2 {
-        text-align: left;
-        margin-left: 0;
-    }
-
-    .features dl {
-        margin-top: 42px;
-    }
-
-    .features dl div {
-        gap: 8px;
-        padding: 22px 0;
-    }
-
-    .features dt {
-        font-size: clamp(1.8rem, 8vw, 2.6rem);
-    }
-
-    /* Ticker */
-
-    .ticker {
-        padding: 14px 0;
-    }
-
-    .ticker p {
-        font-size: 1.5rem;
-    }
-
-    .ticker span {
-        padding-right: 28px;
-    }
-
-    .ticker span::after {
-        margin-left: 28px;
-    }
-
-    /* Try */
-
-    .try {
-        gap: 28px;
-        padding-top: 56px;
-        padding-bottom: 76px;
-    }
-
-    .picks button {
-        font-size: 1.45rem;
-    }
-
-    .result {
-        padding-left: 18px;
-        border-left-width: 3px;
-    }
-
-    .result h3 {
-        font-size: clamp(2.3rem, 11vw, 3.5rem);
-    }
-
-    /* Closing */
-
-    .closing {
-        min-height: 60vh;
-        min-height: 60svh;
-        padding-top: 72px;
-        padding-bottom: 72px;
-    }
-
-    .closing h2 {
-        font-size: clamp(2.6rem, 11vw, 4rem);
-    }
-
-    /* Globe */
-
-    .together {
-        height: 320vh;
-    }
-
-    .story {
-        padding-top: 10vh;
+        width: calc(100% - var(--gutter) * 2);
+        max-width: 420px;
+        padding: 11vh 0 0 var(--gutter);
     }
 
     .lesson {
         margin: 18px 0;
-        font-size: 1.8rem;
+        font-size: clamp(1.7rem, 6vw, 2.4rem);
     }
 
     .story button {
-        padding: 8px 14px;
+        min-height: 40px;
+        padding: 7px 14px;
+        font-size: 0.88rem;
     }
 
     .caption {
-        font-size: 1.5rem;
+        font-size: clamp(1.4rem, 5vw, 1.8rem);
     }
 
     .stage::before,
@@ -1167,67 +1044,131 @@ footer span {
         height: 3vh;
     }
 
-    /* Footer */
+    /* Footer: allow the complete EcoVision wordmark to fit.
+       Remove the upward clipping caused by the large font and translate. */
 
     footer {
-        padding-top: 64px;
+        padding: 64px var(--gutter) 0;
+        overflow: hidden;
     }
 
     .made {
+        margin-bottom: 46px;
         font-size: 1.5rem;
-        margin-bottom: 48px;
     }
 
     .made strong {
-        font-size: clamp(3rem, 13vw, 4.5rem);
+        max-width: 100%;
+        font-size: clamp(2.8rem, 12vw, 4.5rem);
+        line-height: 1.05;
+        overflow-wrap: anywhere;
     }
 
     footer span {
-        font-size: 22vw;
+        width: 100%;
+        max-width: 100%;
+        font-size: clamp(3.6rem, 17.5vw, 7rem);
+        line-height: 0.95;
+        letter-spacing: -0.055em;
+        white-space: nowrap;
+        transform: none;
         -webkit-text-stroke-width: 1px;
     }
 }
 
-/* =========================
-   EXTRA SMALL DEVICES
-========================= */
+/* Narrow phones */
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
     nav {
-        flex-direction: column;
-        align-items: flex-start;
+        gap: 6px;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .brand {
+        font-size: 0.92rem;
     }
 
     nav > div {
-        width: 100%;
-        justify-content: space-between;
+        gap: 7px;
+        font-size: 0.7rem;
+    }
+
+    nav button {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        min-height: 30px;
     }
 
     .hero-copy h1 {
-        font-size: 3.1rem;
+        font-size: clamp(3rem, 13vw, 3.8rem);
     }
 
-    .steps h2,
-    .features h2,
-    .try h2 {
-        font-size: 2rem;
+    .button {
+        min-height: 38px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
     }
 
-    .features dt {
-        font-size: 1.7rem;
-    }
-
-    .picks button {
-        font-size: 1.3rem;
-    }
-
-    .result h3 {
-        font-size: 2.2rem;
+    footer span {
+        font-size: 16.5vw;
+        letter-spacing: -0.06em;
     }
 }
 
-/* =========================
-   REDUCED MOTION
+/* Very narrow screens: let nav use two compact rows only when required */
+
+@media (max-width: 340px) {
+    nav {
+        flex-wrap: wrap;
+        row-gap: 5px;
+    }
+
+    nav > div {
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+
+    footer span {
+        font-size: 15.5vw;
+    }
+}
+
+/* ========================= REVEAL ANIMATIONS
+   Keep reveal effects active on mobile.
+   Only disable them when the device explicitly requests
+   reduced motion through its accessibility setting.
+========================= */
+
+@media (max-width: 760px) {
+    .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+            opacity 0.7s ease,
+            transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .reveal.shown {
+        opacity: 1;
+        transform: none;
+    }
+
+    .steps li,
+    .features dl div {
+        transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .hidden-row {
+        opacity: 0 !important;
+        transform: translateX(24px);
+    }
+}
+
+/* ========================= REDUCED MOTION
+   This is accessibility-based, not a mobile breakpoint.
 ========================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1235,13 +1176,8 @@ footer span {
         scroll-behavior: auto;
     }
 
-    .features dt,
-    .steps li,
-    .features dl div,
-    .lesson,
-    .cue,
-    .reveal {
-        transition: none !important;
+    .features dt {
+        transition: none;
     }
 
     .ticker p,
@@ -1269,33 +1205,15 @@ footer span {
         display: none;
     }
 
-    .reveal {
+    .reveal,
+    .reveal.shown {
         opacity: 1;
         transform: none;
+        transition: none;
     }
 
     .hidden-row {
         opacity: 1 !important;
         transform: none;
-    }
-}
-
-/* =========================
-   FILM GRAIN
-========================= */
-
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9;
-    opacity: 0.05;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body::after {
-        opacity: 0.025;
     }
 }

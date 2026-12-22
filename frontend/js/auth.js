@@ -120,6 +120,8 @@ if (signupForm) {
                 }
             });
 
+            if (error) throw error;
+
             if (data.user && data.user.identities?.length === 0) {
                 showMessage(
                     "You already have an account. Please sign in instead.",

@@ -4,7 +4,7 @@ import { supabase } from "./supabase.js";
 const link = document.getElementById("dashboard-link");
 
 function point(session) {
-    link.href = session ? "pages/dashboard.html" : "pages/signup.html";
+    link.href = session ? "pages/dashboard.html#home" : "pages/signup.html";
 }
 
 supabase.auth.onAuthStateChange((event, session) => point(session));

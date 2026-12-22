@@ -1775,3 +1775,15 @@ a:focus-visible,
 .sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .sidebar-nav > * { flex-shrink: 0; }
 .nav-split { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--border); }
+
+/* compact sidebar: all links fit without a scrollbar */
+:root { --sidebar-width: 260px; }
+.app-layout .sidebar { padding-top: 10px; padding-bottom: 10px; }
+.sidebar .sidebar-header { min-height: 40px; margin-bottom: 10px; }
+.sidebar .sidebar-nav { gap: 2px; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.sidebar .nav-label { margin-bottom: 4px; }
+.sidebar .nav-link { flex-shrink: 0; min-height: 34px; gap: 10px; font-size: 14px; }
+.sidebar .nav-link img { width: 17px; height: 17px; }
+.sidebar .nav-split { width: 100%; margin: 6px 0; }
+.sidebar .sidebar-bottom { padding-top: 8px; }
+.sidebar .sidebar-user { padding-top: 6px; padding-bottom: 6px; }

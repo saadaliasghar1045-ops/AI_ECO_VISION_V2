@@ -136,7 +136,7 @@ function bindInPageLinks(root) {
 
 async function showPage(pageName, updateHash = true) {
     const pages = knownPages();
-    if (!pages.includes(pageName)) pageName = pages[0] || "overview";
+    if (!pages.includes(pageName)) pageName = pages[0] || "home";
 
     navLinks.forEach(link => link.classList.toggle("active", link.dataset.page === pageName));
     if (pageTitle) pageTitle.textContent = pageTitles[pageName] || pageName;
@@ -235,7 +235,7 @@ async function initializeDashboard() {
         // the community page saves the clicked link, in case the #page part is lost on the way
         const wanted = sessionStorage.getItem("ecovision-page");
         sessionStorage.removeItem("ecovision-page");
-        const pageReady = showPage(wanted || location.hash.slice(1) || "overview", Boolean(wanted));
+        const pageReady = showPage(wanted || location.hash.slice(1) || "home", Boolean(wanted));
 
         try {
             const profile = await fetchProfile(currentSession.access_token);

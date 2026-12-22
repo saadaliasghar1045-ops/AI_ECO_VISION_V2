@@ -845,6 +845,71 @@ async function analyzeWaste() {
    PAGE LIFECYCLE
 ========================================= */
 
+// camera: the captured photo goes through the same path as a chosen file
+let cameraStream = null;
+let cameraRequest = 0;
+
+function useImage(file) {
+    const input = $("#waste-image");
+    if (!file || !input) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+}
+
+function stopCamera() {
+    cameraRequest++;
+    cameraStream?.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    const dialog = $("#camera-dialog");
+    if (dialog?.open) dialog.close();
+}
+
+// shrink big photos so they stay under the 5 MB limit
+function toJpeg(source, width, height) {
+    const scale = Math.min(1, 1600 / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise(done => canvas.toBlob(blob => done(
+        blob && new File([blob], "camera-photo.jpg", { type: "image/jpeg" })
+    ), "image/jpeg", 0.9));
+}
+
+async function openCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) return $("#camera-fallback").click();
+
+    const request = ++cameraRequest;
+    const dialog = $("#camera-dialog");
+    const capture = $("#camera-capture");
+    capture.disabled = true;
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } }, audio: false
+        });
+        // the user may have left the page while the permission prompt was open
+        if (request !== cameraRequest || !pageRoot) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+        cameraStream = stream;
+        const video = $("#camera-video");
+        video.onloadedmetadata = () => capture.disabled = false;
+        video.srcObject = stream;
+        dialog.showModal();
+    } catch (error) {
+        console.error("Camera error:", error);
+        const message = $("#upload-message");
+        if (message) {
+            message.textContent = "Camera could not be opened. Allow camera access or choose an image.";
+            message.dataset.state = "error";
+        }
+    }
+}
+
 export function mount(root, ctx) {
     pageRoot = root;
     pageContext = ctx;
@@ -885,6 +950,23 @@ export function mount(root, ctx) {
         imageInput.dispatchEvent(new Event("change"));
     });
 
+    on($("#camera-btn"), "click", openCamera);
+    on($("#camera-cancel"), "click", stopCamera);
+    on($("#camera-dialog"), "cancel", stopCamera);
+    on($("#camera-capture"), "click", async () => {
+        const video = $("#camera-video");
+        const file = await toJpeg(video, video.videoWidth, video.videoHeight);
+        stopCamera();
+        useImage(file);
+    });
+    on($("#camera-fallback"), "change", async event => {
+        const [photo] = event.target.files;
+        event.target.value = "";
+        if (!photo) return;
+        const image = await createImageBitmap(photo);
+        useImage(await toJpeg(image, image.width, image.height));
+    });
+
     on(analyzeButton, "click", analyzeWaste);
 
     on(detectedObjects, "click", event => {
@@ -917,6 +999,7 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+    stopCamera();
     listeners.forEach(removeListener => removeListener());
     listeners = [];
 

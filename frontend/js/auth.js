@@ -8,7 +8,7 @@ const signupForm = document.getElementById("signup-form");
 if (loginForm || signupForm) {
     // only leave this page if the server accepts the saved session
     if (await checkSession() === "valid") {
-        window.location.replace("dashboard.html");
+        window.location.replace("dashboard.html#home");
     }
 }
 
@@ -74,7 +74,7 @@ if (loginForm) {
             if (error) throw error;
 
             showMessage("Login successful! Redirecting...", "success");
-            window.location.href = "dashboard.html";
+            window.location.href = "dashboard.html#home";
 
         } catch (error) {
             const errorMessage = error.message || "Login failed.";
@@ -132,7 +132,7 @@ if (signupForm) {
 
             if (data.session) {
                 showMessage("Account created! Redirecting...", "success");
-                window.location.href = "dashboard.html";
+                window.location.href = "dashboard.html#home";
             } else {
                 showMessage(
                     "Account created! Please check your email to confirm your account before signing in.",

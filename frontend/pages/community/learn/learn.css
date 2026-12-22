@@ -6,3 +6,18 @@
 .c-badge:hover{transform:translateY(-4px) rotate(-2deg)}
 .c-badge img{width:28px;filter:var(--icon-filter,none)}
 #me h2{margin-top:20px}
+
+/* one question at a time */
+.q-progress{margin-bottom:16px}
+.q-track{height:6px;margin-top:6px;border-radius:99px;background:var(--surface-soft);overflow:hidden}
+.q-track i{display:block;height:100%;background:var(--green);transition:width .3s}
+.q-step{border:0;margin:0;padding:0;min-width:0;animation:q-in .25s ease}
+.q-step legend{padding:0;margin-bottom:12px;font-size:18px;font-weight:700;color:var(--text)}
+.q-option{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.q-option:hover{border-color:var(--green)}
+.q-option:has(:checked){border-color:var(--green);background:var(--mint)}
+.q-option input{flex:none;accent-color:var(--green)}
+.q-nav{display:flex;align-items:center;gap:10px;margin-top:8px}
+.q-nav [data-next],.q-nav [data-submit]{margin-left:auto}
+.q-nav [hidden],.q-step[hidden]{display:none}
+@keyframes q-in{from{opacity:0;transform:translateX(16px)}}

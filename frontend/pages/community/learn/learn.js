@@ -45,16 +45,67 @@ export async function mount(view, { api, esc, avatar, openModal }) {
             if (!started) await api(`${base}/start`, { method: "POST" });
             const questions = await api(`${base}/questions`);
             if (!questions?.length) throw new Error("This challenge has no questions yet.");
-            const body = openModal(`<h2>${esc(challenge.title)}</h2><form>${questions.map((q, i) => `
-                <fieldset data-question="${esc(q.question_id || q.id)}"><legend>${esc(q.question_text || q.question)}</legend>
-                ${(q.options || []).map((o, n) => `<p><label><input type="radio" name="q${i}" value="${n}" required> ${esc(o?.text ?? o)}</label></p>`).join("")}
-                </fieldset>`).join("")}<button class="c-btn">Submit answers</button><p role="alert"></p></form>`);
+            const body = openModal(`<h2>${esc(challenge.title)}</h2>
+                <div class="q-progress"><span class="c-muted" data-count></span><div class="q-track"><i data-bar></i></div></div>
+                <form class="q-form">${questions.map((q, i) => `
+                    <fieldset class="q-step" data-question="${esc(q.question_id || q.id)}" hidden>
+                        <legend>${esc(q.question_text || q.question)}</legend>
+                        ${(q.options || []).map((o, n) => `<label class="q-option"><input type="radio" name="q${i}" value="${n}"><span>${esc(o?.text ?? o)}</span></label>`).join("")}
+                    </fieldset>`).join("")}
+                    <div class="q-nav">
+                        <button type="button" class="c-chip" data-back>Back</button>
+                        <button type="button" class="c-btn" data-next>Next</button>
+                        <button type="submit" class="c-btn" data-submit>Submit answers</button>
+                    </div>
+                    <p role="alert"></p>
+                </form>`);
             const form = body.querySelector("form");
+            const steps = [...form.querySelectorAll(".q-step")];
+            const back = form.querySelector("[data-back]");
+            const next = form.querySelector("[data-next]");
+            const submit = form.querySelector("[data-submit]");
+            let current = 0;
+            let timer;
+            let byPointer = false;
+            const answered = step => Boolean(step.querySelector(":checked"));
+
+            function goTo(index) {
+                clearTimeout(timer);
+                current = Math.max(0, Math.min(index, steps.length - 1));
+                const last = current === steps.length - 1;
+                steps.forEach((step, i) => step.hidden = i !== current);
+                body.querySelector("[data-count]").textContent = `Question ${current + 1} of ${steps.length}`;
+                body.querySelector("[data-bar]").style.width = `${(current + 1) / steps.length * 100}%`;
+                back.hidden = current === 0;
+                next.hidden = last;
+                submit.hidden = !last;
+                next.disabled = submit.disabled = !answered(steps[current]);
+            }
+
+            // only a tap or click moves on by itself, so arrow keys can still change the choice
+            form.addEventListener("pointerdown", () => byPointer = true);
+            form.addEventListener("keydown", () => byPointer = false);
+            form.addEventListener("change", () => {
+                next.disabled = submit.disabled = !answered(steps[current]);
+                clearTimeout(timer);
+                if (byPointer && current < steps.length - 1) timer = setTimeout(() => goTo(current + 1), 300);
+            });
+            back.addEventListener("click", () => goTo(current - 1));
+            next.addEventListener("click", () => goTo(current + 1));
+            goTo(0);
+
             form.addEventListener("submit", async event => {
                 event.preventDefault();
-                const submit = form.querySelector("button");
+                // pressing Enter early only moves to the next question
+                if (current < steps.length - 1) {
+                    if (answered(steps[current])) goTo(current + 1);
+                    return;
+                }
+                const missing = steps.findIndex(step => !answered(step));
+                if (missing !== -1) return goTo(missing);
                 submit.disabled = true;
-                const answers = [...form.querySelectorAll("fieldset")].map(f => ({
+                back.disabled = true;
+                const answers = steps.map(f => ({
                     question_id: f.dataset.question,
                     selected_option: Number(f.querySelector(":checked").value)
                 }));
@@ -69,7 +120,7 @@ export async function mount(view, { api, esc, avatar, openModal }) {
                     await render();
                 } catch (error) {
                     form.querySelector("[role=alert]").textContent = error.message;
-                    submit.disabled = false;
+                    submit.disabled = back.disabled = false;
                 }
             });
         } catch (error) {
